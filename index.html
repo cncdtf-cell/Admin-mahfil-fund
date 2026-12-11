@@ -368,6 +368,40 @@
             align-items: center;
             flex-wrap: wrap;
         }
+        .topbar-actions .mf-top-ic {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border: 1px solid rgba(255, 255, 255, .32);
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            background: rgba(255, 255, 255, .08);
+            color: var(--gold-100);
+            cursor: pointer;
+            transition: background .15s ease, transform .15s ease;
+        }
+        .topbar-actions .mf-top-ic:hover {
+            background: rgba(255, 255, 255, .16);
+        }
+        .topbar-actions .mf-top-ic:active {
+            transform: scale(.94);
+        }
+        .topbar-actions .mf-top-ic svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+        .topbar-actions #btn-logout.header-icon-btn {
+            background: #8a3b2f !important;
+            border-color: #e8c877 !important;
+            color: #fff !important;
+        }
+        .topbar-actions #btn-logout .icon-label {
+            color: #fff !important;
+        }
         .clock {
             font-size: 15px;
             color: var(--gold-100);
@@ -841,6 +875,35 @@
         .btn-danger:hover {
             background: var(--maroon-100);
         }
+        .edit-label-text {
+            color: #F7F4EC;
+            background: rgba(28, 74, 65, .08);
+            border-radius: 5px;
+            padding: 1px 4px;
+        }
+        .tab-btn.active .edit-label-text {
+            color: var(--emerald-900);
+        }
+        .tab-svg-icon {
+            display: inline-block;
+            width: 1.15em;
+            height: 1.15em;
+            flex: 0 0 auto;
+            vertical-align: -.2em;
+            background-color: currentColor;
+            -webkit-mask: var(--tab-icon) center / contain no-repeat;
+            mask: var(--tab-icon) center / contain no-repeat;
+        }
+        .btn-danger .edit-label-text {
+            color: #fff;
+            background: rgba(122, 31, 43, .58);
+            border-radius: 5px;
+        }
+        .btn-primary .edit-label-text,
+        .header-icon-btn .edit-label-text {
+            color: #fff;
+            background: rgba(255, 255, 255, .12);
+        }
         .btn-sm {
             padding: 7px 11px;
             font-size: 13px;
@@ -1258,6 +1321,7 @@
             flex: 1;
             justify-content: center;
             min-width: 0;
+            min-height: 40px;
         }
         .member-excel-toolbar #btn-export-members-excel {
             border-color: var(--gold-600);
@@ -1280,6 +1344,33 @@
         .member-add-toolbar .btn {
             flex: 1 1 auto;
             min-width: 150px;
+        }
+        .member-action-label {
+            margin: 10px 0 6px;
+            color: var(--ink-soft);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .02em;
+        }
+        .member-id-toolbar {
+            justify-content: flex-start;
+        }
+        .member-id-toolbar .btn {
+            min-height: 40px;
+        }
+        @media (max-width: 600px) {
+            .member-excel-toolbar {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .member-excel-toolbar .btn {
+                width: 100%;
+                overflow-wrap: anywhere;
+            }
+            .member-id-toolbar .btn {
+                flex: 1 1 150px;
+            }
         }
         /* 🆕 [Smart Collect বাটন] "মাসিক সংগ্রহ" — আগের লম্বাটে ডিজাইনের বদলে ছোট, কম্প্যাক্ট,
            pill-আকৃতির প্রফেশনাল বাটন। ডেস্কটপ ও মোবাইল উভয় স্ক্রিনেই এটি নিজের কন্টেন্ট অনুযায়ী
@@ -1519,27 +1610,10 @@
            table-layout:fixed হয় — তখন প্রতিটা <th>-এর width হুবহু মানা হয় (auto-layout-এ nowrap
            লেখার কারণে কলাম ছোট হতো না, আর table width:100% বাকি কলামে প্রস্থ ছড়িয়ে দিত)।
            ছোট করলে লেখা কেটে "…" দেখায়। প্রিন্ট/এক্সপোর্টে আগের (auto) লেআউটই থাকে। */
-        /* 🆕 [ধাপ ৮] টেবিলের লেখার সাইজ (A− / A+) — --tbl-font-scale ভ্যারিয়েবল দিয়ে সব .table-wrap টেবিলে
-           একসাথে প্রযোজ্য। স্কেল ১ হলে আগের মতোই ১৫px। প্রিন্ট/এক্সপোর্টে প্রভাব ফেলে না (@media screen) */
-        /* 🩹 আগের নিয়মটা সদস্য টেবিলের আলাদা font-size নিয়ম (.members-table-wrap table) ও মোবাইল মিডিয়া-কোয়েরির
-           কাছে হেরে যাচ্ছিল, তাই A−/A+ কাজ করছিল না। এখন স্কেল ১০০%-এর বাইরে গেলে html-এ tbl-font-custom
-           ক্লাস বসে এবং নিচের !important নিয়ম সব টেবিল/সেলে সমানভাবে প্রযোজ্য হয়; ১০০%-এ আগের স্টাইলই থাকে। */
+        /* 🆕 A−/A+ স্কেল কেবল সংশ্লিষ্ট টেবিলের data-mf-tbl-font-custom অ্যাট্রিবিউট থেকে নিয়ন্ত্রিত হয়। */
         html { --tbl-base-fs: 15px; }
         @media (max-width: 820px) { html { --tbl-base-fs: 13px; } }
         @media (max-width: 480px) { html { --tbl-base-fs: 12px; } }
-        @media screen {
-            html.tbl-font-custom .table-wrap table {
-                font-size: calc(var(--tbl-base-fs) * var(--tbl-font-scale, 1)) !important;
-            }
-            html.tbl-font-custom .table-wrap table th,
-            html.tbl-font-custom .table-wrap table td {
-                font-size: inherit !important;
-            }
-            html.tbl-font-custom .table-wrap table.yearly-matrix-table th,
-            html.tbl-font-custom .table-wrap table.yearly-matrix-table td {
-                font-size: calc(11.5px * var(--tbl-font-scale, 1)) !important;
-            }
-        }
         .tbl-font-ctl {
             display: inline-flex;
             align-items: center;
@@ -1562,15 +1636,15 @@
             table-layout: fixed;
             max-width: none;
         }
-        html:not(.tbl-nowrap) table.cols-fixed thead th,
-        html:not(.tbl-nowrap) table.cols-fixed tbody td {
+        table.cols-fixed:not([data-mf-tbl-wrap="off"]) thead th,
+        table.cols-fixed:not([data-mf-tbl-wrap="off"]) tbody td {
             white-space: normal;
             overflow-wrap: anywhere;
             word-break: break-word;
             overflow: hidden;
         }
-        html.tbl-nowrap table.cols-fixed thead th,
-        html.tbl-nowrap table.cols-fixed tbody td {
+        table.cols-fixed[data-mf-tbl-wrap="off"] thead th,
+        table.cols-fixed[data-mf-tbl-wrap="off"] tbody td {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -2914,6 +2988,12 @@
             border-top: 1px solid var(--line);
             flex-shrink: 0;
         }
+        footer a {
+            color: var(--emerald-700);
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
         .flex-between {
             display: flex;
             align-items: center;
@@ -3873,18 +3953,25 @@
                 table-layout: auto;
                 font-size: 10.5px;
             }
-            /* 🆕 Wrap Text বন্ধ — প্রতিটি সেল এক লাইনে সুন্দর ও প্রফেশনালভাবে দেখাবে */
+            /* Keep print headers readable when the selected columns are numerous. */
             thead th {
                 font-size: 10.5px;
                 padding: 5px 7px;
-                white-space: nowrap;
+                white-space: normal !important;
+                overflow: visible !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                text-overflow: clip;
+                max-width: none !important;
             }
             tbody td {
                 padding: 4px 7px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                max-width: 220px;
+                white-space: normal !important;
+                overflow: visible !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                text-overflow: clip;
+                max-width: none !important;
             }
             thead {
                 display: table-header-group;
@@ -4034,10 +4121,29 @@
         #export-capture thead th,
         #export-capture tbody td {
             padding: 10px 12px !important;
-            white-space: nowrap !important;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 260px;
+            white-space: normal !important;
+            overflow: visible !important;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            text-overflow: clip;
+            max-width: none !important;
+        }
+        #export-capture .mf-frz,
+        #export-capture .mf-s1,
+        #export-capture thead th,
+        #export-capture tbody td,
+        #single-print-area .mf-frz,
+        #single-print-area .mf-s1 {
+            position: static !important;
+            left: auto !important;
+            right: auto !important;
+            top: auto !important;
+            z-index: auto !important;
+            box-shadow: none !important;
+        }
+        #export-capture thead th {
+            background: var(--emerald-800, #123c3d) !important;
+            color: #ffffff !important;
         }
         #export-capture .grid.cols-2,
         #export-capture .grid.cols-3 {
@@ -4064,6 +4170,42 @@
         }
         #export-capture .print-value {
             display: inline !important;
+        }
+        #export-capture.monthly-list-export .monthly-export-table {
+            table-layout: fixed !important;
+            border-collapse: collapse;
+            width: 100% !important;
+            min-width: 100% !important;
+        }
+        #export-capture.monthly-list-export .monthly-export-table thead th {
+            background: #123c3d !important;
+            color: #ffffff !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            line-height: 1.4;
+            text-align: center;
+        }
+        #export-capture.monthly-list-export .monthly-export-table tbody td {
+            color: #16241d !important;
+            font-size: 14px !important;
+            font-weight: 500;
+            line-height: 1.5;
+            border-bottom: 1px solid #d5d9d4 !important;
+        }
+        #export-capture.monthly-list-export .monthly-export-table tbody td a {
+            color: #075d43 !important;
+            font-weight: 600;
+        }
+        #export-capture.monthly-list-export .export-header .em-sub,
+        #export-capture.monthly-list-export .export-header .em-footer {
+            color: #304238 !important;
+            font-size: 14px !important;
+            font-weight: 600;
+        }
+        #export-capture.monthly-list-export .monthly-export-table .pill {
+            color: #123c3d !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
         }
         /* নোটিশ/চ্যাটের সংক্ষেপিত অংশ পুরোপুরি খুলে দেখানো */
         #export-capture .notice-item .notice-body {
@@ -4143,6 +4285,55 @@
         /* 🆕 মাসিক অনুদানের বার্ষিক ম্যাট্রিক্স রিপোর্ট — প্রশস্ত এক্সপোর্ট (১২ মাস একসাথে) */
         #export-capture.wide-export {
             width: 1500px;
+        }
+        #export-capture.member-list-export {
+            width: auto;
+            max-width: none;
+        }
+        #export-capture.member-list-export .member-export-table {
+            table-layout: fixed !important;
+            width: 100% !important;
+            min-width: 100% !important;
+        }
+        #export-capture.member-list-export .member-export-table thead th {
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            hyphens: none;
+            text-align: center;
+        }
+        #export-capture.member-list-export .member-export-table th[data-col-key="whatsapp"],
+        #export-capture.member-list-export .member-export-table th[data-col-key="fbUsername"] {
+            line-height: 1.35;
+        }
+        @media print {
+            #single-print-area.member-list-print .table-wrap {
+                max-height: none !important;
+                overflow: visible !important;
+                width: 100% !important;
+            }
+            #single-print-area.member-list-print .member-export-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: fixed !important;
+                border-collapse: collapse;
+            }
+            #single-print-area.member-list-print .member-export-table th,
+            #single-print-area.member-list-print .member-export-table td {
+                padding: 5px 6px !important;
+                font-size: 9px !important;
+                line-height: 1.35;
+                white-space: normal !important;
+                overflow-wrap: anywhere;
+                word-break: normal;
+                vertical-align: middle;
+            }
+            #single-print-area.member-list-print .member-export-table thead {
+                display: table-header-group;
+            }
+            #single-print-area.member-list-print .member-export-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
         }
         .yearly-matrix-table {
             border-collapse: collapse;
@@ -4231,18 +4422,21 @@
             box-shadow: 0 24px 70px rgba(0,0,0,.4);
         }
         .auth-gate-logo {
-            width: 62px; height: 62px; border-radius: 50%;
+            width: 110px; height: 110px; min-height: 110px; border-radius: 50%;
             background: var(--gold-100); color: var(--emerald-800);
             display: flex; align-items: center; justify-content: center;
             font-size: 30px; margin: 0 auto 14px;
             box-shadow: 0 4px 14px rgba(0,0,0,.15);
+        }
+        #auth-gate .auth-gate-box:not(#gate-status-box) .auth-gate-logo {
+            width: 80px; height: 80px; min-height: 80px;
         }
         .auth-gate-box h2 {
             font-family: var(--font-display);
             color: var(--emerald-900); font-size: 17px; margin: 0 0 4px;
             line-height: 1.4;
         }
-        .auth-gate-sub { color: #888; font-size: 13px; margin: 0 0 22px; }
+        .auth-gate-sub { color: #66756f; font-size: 12px; font-weight: 400; line-height: 1.5; margin: 0 0 22px; }
         .auth-gate-box .field { text-align: left; margin-bottom: 14px; }
         .auth-gate-box .field label { display:block; font-size:13px; font-weight:600; color:var(--emerald-800); margin-bottom:5px; }
         .auth-gate-box .field input {
@@ -4710,6 +4904,9 @@ body.dark-mode .mf-erp-h { color: var(--gold-100, #f3e6c4); }
 .mf-erp-cfgrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line, #e1dac6); }
 .mf-erp-cfgrow label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .mf-erp-cfgrow input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+.mf-erp-kpi-cfg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 8px 0 10px 28px; border-bottom: 1px solid var(--line, #e1dac6); }
+.mf-erp-kpi-cfg label { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; }
+.mf-erp-kpi-cfg input[type=checkbox] { width: 18px; height: 18px; flex: none; }
 @media print { .mf-erp-cfg, #mf-erp-cfg { display: none !important; } }
 </style>
 <script id="mf-datefmt">
@@ -5000,7 +5197,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             STORAGE_KEY: 'mahfil_fund_app_v1',
             // 🆕 Live Preview iframe এই path থেকে আসল ইউজার সাইট লোড করে — Netlify-তে আসল ফাইলনেম/রুট
             // যদি ভিন্ন হয় (যেমন 'user.html' বা 'index.html'), এখানে বদলে দিন
-            USER_SITE_PATH: 'Mahfil_Fund_Website_user_08_2.html',
+            USER_SITE_PATH: '../user/index.html',
             DEFAULT_SETTINGS: {
                 logo: '☪',
                 logoUrl: '',
@@ -5169,9 +5366,14 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             TAB_ORDER: ['dashboard', 'members', 'monthly', 'yearly', 'expenses', 'notices', 'announcements', 'notifications', 'backup', 'erp',
                 'users', 'chat'
             ],
-            TAB_ICONS: { dashboard: '◆', members: '◈', monthly: '◐', yearly: '◑', expenses: '◒', notices: '✉',
-                announcements: '🎤', notifications: '🔔', backup: '💾', users: '👥', chat: '💬', erp: '🏢' },
+            TAB_ICONS: { dashboard: 'dashboard', members: 'members', monthly: 'monthly', yearly: 'yearly', expenses: 'expenses', notices: 'notices',
+                announcements: 'announcements', notifications: 'notifications', backup: 'backup', users: 'users', chat: 'chat', erp: 'erp' },
             BN_DIGITS: '০১২৩৪৫৬৭৮৯',
+        };
+
+        const tabIconHtml = key => {
+            const iconName = CONFIG.TAB_ICONS[key];
+            return iconName ? `<span class="tab-svg-icon" style="--tab-icon:url('./icons/${iconName}.svg')" aria-hidden="true"></span>` : '';
         };
 
         const SEED = {
@@ -5714,6 +5916,31 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
 
         const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
             "'": '&#39;' }[c]));
+        const footerHtml = (text) => {
+            const pattern = /(https?:\/\/[^\s<]+|www\.[^\s<]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|(?:\+?[\d০-৯][\d০-৯().-]*[\d০-৯]))/gi;
+            let html = '';
+            let lastIndex = 0;
+            String(text || '').replace(pattern, (match, _token, offset) => {
+                html += escapeHtml(String(text).slice(lastIndex, offset));
+                let label = match;
+                let trailing = '';
+                while (/[.,;:!?)}\]]$/.test(label)) {
+                    trailing = label.slice(-1) + trailing;
+                    label = label.slice(0, -1);
+                }
+                let href = '';
+                if (/^(?:https?:\/\/|www\.)/i.test(label)) href = /^www\./i.test(label) ? `https://${label}` : label;
+                else if (/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(label)) href = `mailto:${label}`;
+                else {
+                    const phone = bnToEnDigits(label).replace(/[^\d+]/g, '');
+                    if (phone.replace(/\D/g, '').length >= 7) href = `tel:${phone}`;
+                }
+                html += href ? `<a href="${escapeHtml(href)}" ${/^https?:/i.test(href) ? 'target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(label)}</a>${escapeHtml(trailing)}` : escapeHtml(match);
+                lastIndex = offset + match.length;
+                return match;
+            });
+            return html + escapeHtml(String(text || '').slice(lastIndex));
+        };
 
         // 🆕 গুগল ড্রাইভ শেয়ার-লিংক (view/open/uc) কে সরাসরি প্রদর্শনযোগ্য ইমেজ URL-এ রূপান্তর করা —
         // যাতে "ছবি প্রিভিউ হয় না" সমস্যা না হয়। ড্রাইভ ছাড়া অন্য যেকোনো URL অপরিবর্তিত থাকে।
@@ -5738,6 +5965,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             const m = /^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)=w\d+/.exec(im.src || '');
             if (!m) return;
             im.dataset.mfFb = '1';
+            im.dataset.mfFbPending = '1';
             im.src = 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1000';
         }, true);
 
@@ -5852,16 +6080,19 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         const MAX_UPLOAD_BYTES = 1.5 * 1024 * 1024;      // ১.৫ MB — চূড়ান্ত সীমা
         const TARGET_BIG_BYTES = 800 * 1024;             // বড় ছবির লক্ষ্য-আকার (~৮০০ KB)
         const dataUrlBytes = (u) => Math.round((u.length - u.indexOf(',') - 1) * 0.75);
+        const keepsImageTransparency = (file) =>
+            /^(image\/png|image\/svg\+xml|image\/webp|image\/gif)$/i.test(file.type || '') ||
+            /\.(png|svg|webp|gif)$/i.test(file.name || '');
         const decodeImageForCanvas = async (file) => {
             try { if (window.createImageBitmap) { const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }); return { src: bm, w: bm.width, h: bm.height }; } } catch (e) { /* নিচের পুরনো পথে */ }
             const img = await loadImageEl(file);
             return { src: img, w: img.naturalWidth, h: img.naturalHeight };
         };
         const compressImageFile = async (file) => {
-            const _imgExtOk = /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name || '');
+            const _imgExtOk = /\.(jpe?g|png|svg|webp|gif|bmp|heic|heif)$/i.test(file.name || '');
             const _typeIsImage = !!file.type && file.type.indexOf('image/') === 0;
             if (!_typeIsImage && !_imgExtOk) {
-                throw new Error('শুধু ছবি ফাইল নির্বাচন করুন (JPG, PNG, WEBP, HEIC ইত্যাদি)।');
+                throw new Error('শুধু ছবি ফাইল নির্বাচন করুন (JPG, PNG, SVG, WEBP, HEIC ইত্যাদি)।');
             }
             if (ALLOWED_IMAGE_MIME.includes(file.type) && file.size <= MAX_UPLOAD_BYTES) return await fileToDataUrl(file);
             let dec;
@@ -5869,7 +6100,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 dec = await decodeImageForCanvas(file);
             } catch (decodeErr) {
                 console.error('Image decode failed:', file.name, file.type, decodeErr);
-                throw new Error('এই ছবিটি ব্রাউজারে খোলা যায়নি। HEIC হলে ফোনের ক্যামেরা সেটিংসে "Most Compatible/JPG" করুন, অথবা স্ক্রিনশট/JPG নিয়ে আবার চেষ্টা করুন।');
+                throw new Error('এই ছবিটি ব্রাউজারে খোলা যায়নি। ফাইলটি বৈধ SVG/JPG/PNG কিনা যাচাই করুন; HEIC হলে ফোনের ক্যামেরা সেটিংসে "Most Compatible/JPG" করুন।');
             }
             const target = file.size > MAX_UPLOAD_BYTES ? TARGET_BIG_BYTES : MAX_UPLOAD_BYTES;
             let width = dec.w, height = dec.h;
@@ -5877,14 +6108,30 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             if (width > maxDim || height > maxDim) { const sc = maxDim / Math.max(width, height); width = Math.round(width * sc); height = Math.round(height * sc); }
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-            const draw = () => { canvas.width = width; canvas.height = height; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height); ctx.drawImage(dec.src, 0, 0, width, height); };
+            const preserveAlpha = keepsImageTransparency(file);
+            const draw = () => {
+                canvas.width = width;
+                canvas.height = height;
+                if (!preserveAlpha) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height); }
+                ctx.drawImage(dec.src, 0, 0, width, height);
+            };
             draw();
-            let quality = 0.85, dataUrl = canvas.toDataURL('image/jpeg', quality), guard = 0;
+            let quality = 0.85, guard = 0;
+            const toDataUrl = () => preserveAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+            let dataUrl = toDataUrl();
             while (dataUrlBytes(dataUrl) > target && guard < 24) {
                 guard++;
-                if (quality > 0.5) quality = Math.round((quality - 0.07) * 100) / 100;
+                if (preserveAlpha) {
+                    const maxDimension = Math.max(width, height);
+                    const nextDimension = Math.max(64, Math.round(maxDimension * 0.85));
+                    if (nextDimension === maxDimension) break;
+                    const scale = nextDimension / maxDimension;
+                    width = Math.max(1, Math.round(width * scale));
+                    height = Math.max(1, Math.round(height * scale));
+                    draw();
+                } else if (quality > 0.5) quality = Math.round((quality - 0.07) * 100) / 100;
                 else { width = Math.max(200, Math.round(width * 0.85)); height = Math.max(200, Math.round(height * 0.85)); draw(); quality = 0.7; }
-                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                dataUrl = toDataUrl();
             }
             try { if (dec.src && dec.src.close) dec.src.close(); } catch (e) { }
             if (!dataUrl || dataUrl.length < 100) throw new Error('ছবি কমপ্রেস করা যায়নি — অন্য ছবি দিয়ে চেষ্টা করুন।');
@@ -5905,17 +6152,30 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 height = Math.round(height * scale);
             }
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+            const preserveAlpha = keepsImageTransparency(file);
+            const draw = () => {
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+            };
+            draw();
             let quality = 0.85;
-            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const toDataUrl = () => preserveAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+            let dataUrl = toDataUrl();
             let guard = 0;
-            while (Math.round((dataUrl.length - 30) * 0.75) > maxBytes && guard < 10) {
+            while (dataUrlBytes(dataUrl) > maxBytes && guard < 20) {
                 guard++;
-                quality = Math.max(0.35, quality - 0.1);
-                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                if (preserveAlpha) {
+                    const maxDimension = Math.max(width, height);
+                    const nextDimension = Math.max(64, Math.round(maxDimension * 0.85));
+                    if (nextDimension === maxDimension) break;
+                    const scale = nextDimension / maxDimension;
+                    width = Math.max(1, Math.round(width * scale));
+                    height = Math.max(1, Math.round(height * scale));
+                    draw();
+                } else quality = Math.max(0.35, quality - 0.1);
+                dataUrl = toDataUrl();
             }
             return dataUrl;
         };
@@ -6053,6 +6313,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             const previewSrc = url ? escapeHtml(toDirectImageUrl(url)) : '';
             // 🆕 [v16.5.66] "📁 ড্রাইভ ফোল্ডার" এখন ওই মেনুর নিজস্ব ফোল্ডার খোলে (আগে সবসময় পুরনো মূল ফোল্ডার)
             const folderHref = mfDriveUrl(IMG_CAT_BY_FIELD[fieldId]) || driveFolderUrl || DEFAULT_DRIVE_FOLDER_URL;
+            const imageAccept = fieldId === 's-logo-url' ? 'image/*,.svg' : 'image/*';
             return `
             <div class="field image-upload-field" data-image-field="${fieldId}">
               <label>${escapeHtml(label || 'ছবি')}</label>
@@ -6072,7 +6333,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     </label>
                     <label class="btn btn-outline btn-sm image-upload-btn">
                       📤 ছবি আপলোড
-                      <input type="file" accept="image/*" data-image-input="${fieldId}" style="display:none;">
+                      <input type="file" accept="${imageAccept}" data-image-input="${fieldId}" style="display:none;">
                     </label>
                     <a class="btn btn-outline btn-sm" href="${escapeHtml(folderHref)}" target="_blank" rel="noopener noreferrer" title="Drive ফোল্ডারে সব ছবি/ডাটা সরাসরি দেখুন">📁 ড্রাইভ ফোল্ডার</a>
                     <button type="button" class="btn btn-outline btn-sm" data-image-del="${fieldId}" style="display:none;" title="এইমাত্র আপলোড করা ছবি Drive থেকেও মুছে ফেলুন">🗑 আপলোড মুছুন</button>
@@ -6192,6 +6453,49 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             const tel = digitsOnly(mobile);
             const href = tel ? (mobile.trim().startsWith('+') ? '+' + tel : tel) : escapeHtml(mobile);
             return `<a href="tel:${escapeHtml(href)}" class="${cls || ''}" style="color:var(--emerald-700);text-decoration:none;">${escapeHtml(mobile)}</a>`;
+        };
+        const contactLink = (value, href, targetBlank) => {
+            const label = String(value || '').trim();
+            if (!label) return `<span class="muted">—</span>`;
+            if (!href || !/^(?:https:\/\/|mailto:)/i.test(href)) return escapeHtml(label);
+            const target = targetBlank ? ' target="_blank" rel="noopener noreferrer"' : '';
+            return `<a href="${escapeHtml(href)}"${target} style="color:var(--emerald-700);text-decoration:underline;">${escapeHtml(label)}</a>`;
+        };
+        const emailLink = (email) => {
+            const value = String(email || '').trim();
+            return contactLink(value, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? `mailto:${value}` : '');
+        };
+        const messagingHref = (value, kind) => {
+            let input = String(value || '').trim();
+            if (!input) return '';
+            const allowedHosts = kind === 'wa' ?
+                /^(?:www\.)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com|whatsapp\.com)(?:[/:?#]|$)/i :
+                /^(?:www\.)?(?:m\.me|messenger\.com|facebook\.com|fb\.com|fb\.me)(?:[/:?#]|$)/i;
+            if (/^https:\/\//i.test(input)) {
+                return allowedHosts.test(input.replace(/^https:\/\//i, '')) ? input : '';
+            }
+            if (allowedHosts.test(input)) return `https://${input}`;
+            if (kind === 'wa') {
+                let digits = digitsOnly(bnToEnDigits(input));
+                if (digits.indexOf('00') === 0) digits = digits.slice(2);
+                if (digits.length === 11 && digits.charAt(0) === '0') digits = '88' + digits;
+                else if (digits.length === 10 && digits.charAt(0) === '1') digits = '880' + digits;
+                return digits.length >= 8 ? `https://wa.me/${digits}` : '';
+            }
+            input = input.replace(/^@/, '');
+            return /^[\w.-]+$/.test(input) ? `https://m.me/${input}` : '';
+        };
+        const messagingLink = (value, kind) => {
+            const label = String(value || '').trim();
+            if (!label) return `<span class="muted">—</span>`;
+            const platform = kind === 'wa' ? 'WhatsApp' : 'Messenger';
+            const href = messagingHref(label, kind);
+            if (!href) return `<span class="muted" title="${platform} লিংক যাচাই করুন">লিংক যাচাই করুন</span>`;
+            const icon = kind === 'wa' ?
+                '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 2a9.8 9.8 0 0 0-8.5 14.7L2.2 22l5.5-1.4A9.9 9.9 0 1 0 12 2Zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-3.2.8.9-3.1-.2-.3A8 8 0 1 1 12 19.8Z"/><path fill="currentColor" d="M16.4 13.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.8c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-1.9-1.2 7.3 7.3 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.5.2-.4v-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3a2.5 2.5 0 0 0-.8 1.8c0 1.1.8 2.2.9 2.4.1.2 1.6 2.5 3.9 3.5.5.2.9.4 1.2.5.5.2 1 .2 1.4.1.4-.1 1.4-.6 1.6-1.2.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.4-.3Z"/></svg>' :
+                '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#fff" d="M12 2C6.48 2 2 6.06 2 11.07c0 2.84 1.45 5.34 3.68 6.96.2.15.32.37.33.61l.1 2.27a.8.8 0 0 0 1.12.72l2.54-1.1c.2-.09.42-.1.63-.05.51.13 1.05.2 1.6.2 5.52 0 10-4.05 10-9.06S17.52 2 12 2Z"/><path fill="#1684ff" d="m5.9 13.5 3.1-4.9a1.05 1.05 0 0 1 1.52-.28l2.48 1.86a.42.42 0 0 0 .5 0l3.34-2.53c.45-.34 1.05.2.75.68l-3.1 4.9a1.05 1.05 0 0 1-1.52.28l-2.48-1.86a.42.42 0 0 0-.5 0l-3.34 2.53c-.45.34-1.05-.2-.75-.68Z"/></svg>';
+            const background = kind === 'wa' ? '#1f9d55' : '#1684ff';
+            return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" aria-label="${platform} খুলুন" title="${platform} খুলুন" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:${background};color:#fff;text-decoration:none;font:700 15px/1 Arial,sans-serif;">${icon}</a>`;
         };
 
         const totalMonthlyCollection = () => state.monthly.reduce((s, r) => s + (Number(r.amount) || 0), 0);
@@ -6459,13 +6763,13 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         const saveState = () => {
             try { if (window.mfRno && window.mfRno.ensure) window.mfRno.ensure(); } catch (e) { }   // 🆕 নতুন এন্ট্রিতে স্বয়ংক্রিয় রিসিপ্ট নম্বর
             localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
-            if (window.currentUser && !window.savingToCloud) {
+            if (window.currentUser) {
+                if (window.savingToCloud) {
+                    window._mfSaveQueued = true;
+                    return;
+                }
                 window.savingToCloud = true;
                 if (typeof window.saveStateToCloud === 'function') {
-                    // 🆕 বাগ-ফিক্স: আগে এখানে সফল হলে সাথে সাথেই window.savingToCloud = false করে
-                    // দেওয়া হতো — যা saveStateToCloud()-এর ভেতরের ১৫০০ms গ্রেস-পিরিয়ডকে (নিজের
-                    // লেখার "প্রতিধ্বনি" এড়ানোর জন্য) অকার্যকর করে দিত। এখন সফল হলে flag রিসেট করার
-                    // দায়িত্ব সম্পূর্ণ saveStateToCloud()-এর নিজের setTimeout-এর উপর ছেড়ে দেওয়া হচ্ছে।
                     window.saveStateToCloud(state).catch(err => {
                         window.savingToCloud = false;
                         console.error('Cloud save failed', err);
@@ -7185,6 +7489,13 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 `পরিমাণ সাজানো: ${amountSortDir[currentTab] === 'asc' ? 'কম → বেশি' : 'বেশি → কম'}`);
             return parts.length ? parts.join(' | ') : 'কোনো ফিল্টার প্রয়োগ করা হয়নি (সম্পূর্ণ তালিকা)';
         };
+        const getExportFilterCaption = () => {
+            const description = getActiveFilterDescription();
+            if (description === 'কোনো ফিল্টার প্রয়োগ করা হয়নি (সম্পূর্ণ তালিকা)') return '';
+            return description.split(' | ').map(part =>
+                part.replace(/^(?:ফিল্টার|সার্চ):\s*/, '').trim()
+            ).filter(Boolean).join(' · ');
+        };
 
         // ======================================================================
         //  তারিখ রেঞ্জ ফিল্টার
@@ -7478,31 +7789,115 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             });
             return _html2canvasPromise;
         };
-
-        // বর্তমান ট্যাবের যেকোনো টেবিলে "মোবাইল" কলাম থাকলে, তার পাশে একটি সবুজ "কল" বাটন কলাম যোগ করা হয়
-        const injectExportCallButtons = (container) => {
+        const exportCaptureScale = (element, preferred = 2) => {
+            const longestSide = Math.max(element.scrollWidth, element.scrollHeight, 1);
+            return Math.min(preferred, 15000 / longestSide);
+        };
+        const MONTHLY_EXPORT_MIN_WIDTHS = {
+            no: 56, image: 68, idNumber: 96, name: 156, father: 148, mobile: 126,
+            email: 190, amount: 116, month: 92, date: 124, method: 106, rno: 148,
+            collector: 152, actions: 92
+        };
+        const prepareMonthlyExportLayout = (container) => {
+            container.classList.add('monthly-list-export');
+            let widestTable = 0;
             container.querySelectorAll('table').forEach(table => {
-                const headRow = table.querySelector('thead tr');
-                if (!headRow) return;
-                const headerCells = Array.from(headRow.children);
-                const mobileIdx = headerCells.findIndex(th => th.textContent.trim() === 'মোবাইল');
-                if (mobileIdx === -1) return;
-                const callTh = document.createElement('th');
-                callTh.textContent = 'কল';
-                callTh.style.textAlign = 'center';
-                callTh.style.width = '76px';
-                headerCells[mobileIdx].insertAdjacentElement('afterend', callTh);
-                table.querySelectorAll('tbody tr').forEach(tr => {
-                    const cells = Array.from(tr.children);
-                    const mobileCell = cells[mobileIdx];
-                    if (!mobileCell) return;
-                    const link = mobileCell.querySelector('a[href^="tel:"]');
-                    const td = document.createElement('td');
-                    td.style.textAlign = 'center';
-                    td.innerHTML = link ? `<span class="export-call-btn">📞 কল</span>` : `<span class="muted">—</span>`;
-                    mobileCell.insertAdjacentElement('afterend', td);
+                if (!table.querySelector('tbody tr[data-monthly-row]')) return;
+                table.classList.add('monthly-export-table');
+                const allHeaders = Array.from(table.querySelectorAll('thead th[data-col-key]'));
+                const headers = allHeaders
+                    .filter(th => th.getAttribute('data-col-key') !== 'actions' && !th.classList.contains('no-print'));
+                let tableWidth = 0;
+                const widths = headers.map(th => {
+                    const key = th.getAttribute('data-col-key');
+                    const preferredWidth = parseFloat(th.style.width) || 0;
+                    const width = Math.max(MONTHLY_EXPORT_MIN_WIDTHS[key] || 132, preferredWidth);
+                    tableWidth += width;
+                    th.style.width = `${width}px`;
+                    th.style.minWidth = `${width}px`;
+                    return width;
                 });
+                const columnKeys = allHeaders.map(th => th.getAttribute('data-col-key'));
+                table.querySelectorAll('tbody tr[data-monthly-row]').forEach(row => {
+                    Array.from(row.children).forEach((cell, index) => {
+                        if (!cell.hasAttribute('data-col-key') && columnKeys[index]) {
+                            cell.setAttribute('data-col-key', columnKeys[index]);
+                        }
+                    });
+                    const nameCell = Array.from(row.children).find(cell => cell.getAttribute('data-col-key') === 'name');
+                    const member = memberById(row.getAttribute('data-member-id') || row.getAttribute('data-monthly-row'));
+                    if (nameCell && member) nameCell.textContent = member.name || member.memberName || member.fullName || member.displayName || '—';
+                });
+                headers.forEach((th, index) => {
+                    th.style.width = `${widths[index]}px`;
+                    th.style.minWidth = `${widths[index]}px`;
+                });
+                table.style.setProperty('width', `${tableWidth}px`, 'important');
+                table.style.setProperty('min-width', `${tableWidth}px`, 'important');
+                widestTable = Math.max(widestTable, tableWidth);
             });
+            container.style.width = `${Math.max(1040, widestTable + 68)}px`;
+        };
+        const MEMBER_EXPORT_MIN_WIDTHS = {
+            no: 58, idNumber: 104, name: 140, father: 160, mobile: 118, email: 176,
+            whatsapp: 112, fbUsername: 128, total: 124, status: 88, image: 72,
+            joinDate: 108, position: 100, willingMonthly: 138, willingMonthlyAmount: 120,
+            willingYearly: 138, willingYearlyAmount: 120, remarks: 160
+        };
+        const prepareMemberExportLayout = (container, forImage = false) => {
+            container.classList.add('member-list-export');
+            let widestTable = 0;
+            container.querySelectorAll('.members-table-wrap table, .member-export-table').forEach(table => {
+                table.classList.add('member-export-table');
+                const headers = Array.from(table.querySelectorAll('thead th[data-col-key]'))
+                    .filter(th => !th.classList.contains('no-print'));
+                let tableWidth = 0;
+                const widths = [];
+                headers.forEach(th => {
+                    const key = th.getAttribute('data-col-key');
+                    if (key === 'whatsapp') {
+                        th.innerHTML = 'WhatsApp<br>লিংক';
+                        th.title = 'WhatsApp লিংক';
+                    } else if (key === 'fbUsername') {
+                        th.innerHTML = 'Facebook<br>/ Messenger';
+                        th.title = 'Facebook / Messenger লিংক';
+                    }
+                    const preferredWidth = parseFloat(th.style.width) || 0;
+                    const width = Math.max(MEMBER_EXPORT_MIN_WIDTHS[key] || 132, preferredWidth);
+                    widths.push(width);
+                    tableWidth += width;
+                });
+                headers.forEach((th, index) => {
+                    if (forImage) {
+                        th.style.width = `${widths[index]}px`;
+                        th.style.minWidth = `${widths[index]}px`;
+                    } else {
+                        th.style.width = `${(widths[index] / tableWidth) * 100}%`;
+                        th.style.removeProperty('min-width');
+                    }
+                });
+                widestTable = Math.max(widestTable, tableWidth);
+            });
+            if (forImage) {
+                container.style.width = `${Math.max(1040, widestTable + 68)}px`;
+            }
+        };
+        const printMemberExportArea = (area) => {
+            area.classList.add('member-list-print');
+            prepareMemberExportLayout(area);
+            const orientationStyle = document.createElement('style');
+            orientationStyle.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+            document.head.appendChild(orientationStyle);
+            document.body.appendChild(area);
+            document.body.classList.add('printing-single-item');
+            const cleanup = () => {
+                area.remove();
+                orientationStyle.remove();
+                document.body.classList.remove('printing-single-item');
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
+            window.print();
         };
 
         // ফাইলের নামের জন্য নিরাপদ পাঠ্য তৈরি
@@ -7511,6 +7906,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // কিন্তু base64 (data:) ছবিতে কোনো CORS বাধা নেই। তাই এক্সপোর্ট/প্রিন্ট/রিসিপ্টে সবসময়
         // আগে logoDataUrl (আপলোডের সময় বানানো ছোট base64 ভার্সন, থাকলে) ব্যবহার হয়, না থাকলে
         // সাধারণ Drive URL-এ ফিরে যায় (পুরনো আচরণ, স্বাভাবিক UI-প্রদর্শনে অপরিবর্তিত)।
+        const LOCAL_BRAND_LOGO_SRC = './Logo.png';
         const logoMarkHtml = (s) => {
             if (s.logoDataUrl && s.logoDataUrl.trim() !== '') {
                 return `<img src="${escapeHtml(s.logoDataUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
@@ -7603,9 +7999,164 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         };
         window.embedAllImagesInElement = embedAllImagesInElement;
 
+        const prepareMemberExportNames = (container) => {
+            container.querySelectorAll('.members-table-wrap table').forEach(table => {
+                const headerRow = table.querySelector('thead tr');
+                if (!headerRow) return;
+                let headers = Array.from(headerRow.children);
+                const originalHeaders = headers.slice();
+                let nameHeader = headers.find(th => th.getAttribute('data-col-key') === 'name');
+                const addedNameColumn = !nameHeader;
+                if (!nameHeader) {
+                    const idIndex = headers.findIndex(th => th.getAttribute('data-col-key') === 'idNumber');
+                    const firstColumnIndex = headers.findIndex(th => th.hasAttribute('data-col-key'));
+                    const insertAt = idIndex >= 0 ? idIndex + 1 : (firstColumnIndex >= 0 ? firstColumnIndex : 0);
+                    nameHeader = document.createElement('th');
+                    nameHeader.setAttribute('data-col-key', 'name');
+                    nameHeader.textContent = 'নাম';
+                    headerRow.insertBefore(nameHeader, headers[insertAt] || null);
+                }
+
+                headers = Array.from(headerRow.children);
+                const nameIndex = headers.indexOf(nameHeader);
+                table.querySelectorAll('tbody tr[data-member-row]').forEach(row => {
+                    const member = memberById(row.getAttribute('data-member-row'));
+                    if (!member) return;
+                    Array.from(row.children).forEach((cell, index) => {
+                        const key = originalHeaders[index] && originalHeaders[index].getAttribute('data-col-key');
+                        if (key && !cell.hasAttribute('data-col-key')) cell.setAttribute('data-col-key', key);
+                    });
+                    let cell = Array.from(row.children).find(td => td.getAttribute('data-col-key') === 'name');
+                    if (addedNameColumn || !cell) {
+                        cell = document.createElement('td');
+                        cell.setAttribute('data-col-key', 'name');
+                        const idCell = Array.from(row.children).find(td => td.getAttribute('data-col-key') === 'idNumber');
+                        if (idCell) idCell.insertAdjacentElement('afterend', cell);
+                        else row.insertBefore(cell, row.children[nameIndex] || null);
+                    }
+                    if (cell) cell.textContent = member.name || member.memberName || member.fullName || member.displayName || '—';
+                });
+            });
+        };
+
+        const prepareMonthlyExportReadOnlyValues = (container) => {
+            container.querySelectorAll('.cell-input[data-member]').forEach(input => {
+                const field = input.dataset.field;
+                let value = '';
+                if (input.tagName === 'SELECT') {
+                    const selected = input.options[input.selectedIndex];
+                    value = selected ? selected.textContent.trim() : '';
+                } else {
+                    value = input.value ? input.value.trim() : '';
+                }
+                if (field === 'amount' && value) {
+                    const numeric = Number(value);
+                    if (Number.isFinite(numeric)) value = fmtMoney(numeric);
+                }
+                if (field === 'date' && value) {
+                    value = fmtDate(value);
+                }
+                let printValue = input.parentElement?.querySelector('.print-value');
+                if (!printValue) {
+                    printValue = document.createElement('span');
+                    printValue.className = 'print-value';
+                    input.insertAdjacentElement('afterend', printValue);
+                }
+                printValue.textContent = value || '—';
+                input.style.display = 'none';
+            });
+            container.querySelectorAll('.print-value').forEach(el => {
+                el.style.display = 'inline';
+                el.style.whiteSpace = 'normal';
+                el.style.overflowWrap = 'anywhere';
+            });
+
+            container.querySelectorAll('table').forEach((table) => {
+                if (!table.querySelector('tbody tr[data-monthly-row]')) return;
+                const headRow = table.querySelector('thead tr');
+                if (!headRow) return;
+                const ths = Array.from(headRow.children);
+                const keys = ths.map(th => th.getAttribute('data-col-key'));
+                if (!keys.length || !keys.some(Boolean)) return;
+                table.setAttribute('style', `${table.getAttribute('style') || ''};table-layout:fixed!important;width:100%!important;`);
+                const actionIndexes = keys.map((key, index) => key === 'actions' ? index : -1).filter(index => index !== -1);
+                actionIndexes.slice().reverse().forEach(index => {
+                    if (ths[index]) ths[index].remove();
+                    keys.splice(index, 1);
+                });
+
+                table.querySelectorAll('tbody tr').forEach((tr, rowIndex) => {
+                    const rowId = tr.getAttribute('data-monthly-row');
+                    if (!rowId || tr.querySelector('td[colspan]')) return;
+                    const memberId = tr.getAttribute('data-member-id') || rowId;
+                    const entryId = tr.hasAttribute('data-monthly-entry-id') ?
+                        tr.getAttribute('data-monthly-entry-id') : rowId;
+                    const txn = entryId ? state.monthly.find(r => r.id === entryId) : null;
+                    const member = (txn && memberById(txn.memberId)) || memberById(memberId);
+                    const entry = txn || (member ? getMonthlyEntry(member.id, currentMonth) : null);
+                    actionIndexes.slice().reverse().forEach(index => {
+                        if (tr.children[index]) tr.children[index].remove();
+                    });
+
+                    Array.from(tr.children).forEach((td, colIndex) => {
+                        const key = td.getAttribute('data-col-key') || keys[colIndex];
+                        if (!key) return;
+                        if (key === 'actions') {
+                            td.style.display = 'none';
+                            td.innerHTML = '';
+                            return;
+                        }
+                        if (key === 'no') {
+                            td.innerHTML = String(rowIndex + 1);
+                            return;
+                        }
+                        if (key === 'image') {
+                            td.innerHTML = member && member.imageUrl ?
+                                `<img src="${escapeHtml(toDirectImageUrl(member.imageUrl))}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid var(--line);">` : '—';
+                            return;
+                        }
+                        if (key === 'idNumber') { td.textContent = member ? (member.idNumber || '—') : '—'; return; }
+                        if (key === 'name') { td.textContent = member ? (member.name || '—') : '—'; return; }
+                        if (key === 'father') { td.textContent = member ? (member.father || '—') : '—'; return; }
+                        if (key === 'mobile') { td.innerHTML = member ? mobileLink(member.mobile) : '—'; return; }
+                        if (key === 'email') { td.innerHTML = member ? emailLink(member.email) : '—'; return; }
+                        if (key === 'amount') { td.textContent = txn ? fmtMoney(txn.amount) : (entry && Number(entry.amount) > 0 ? fmtMoney(entry.amount) : '—'); return; }
+                        if (key === 'month') { td.textContent = txn ? txnMonthLabel(txn.month) : ''; return; }
+                        if (key === 'date') { td.textContent = txn ? fmtDate(txn.date) : (entry && entry.date ? fmtDate(entry.date) : '—'); return; }
+                        if (key === 'method') { td.textContent = txn ? (txn.method || '—') : (entry && entry.method ? entry.method : '—'); return; }
+                        if (key === 'collector') { td.textContent = txn ? (txn.collector || '—') : (entry && entry.collector ? entry.collector : '—'); return; }
+                        if (key === 'rno') {
+                            const receiptEntry = txn || entry;
+                            td.textContent = receiptEntry && receiptEntry.receiptNo ? String(receiptEntry.receiptNo) : '—';
+                        }
+                    });
+
+                    const hiddenCount = Array.from(tr.children).filter(td => td.style.display === 'none').length;
+                    if (hiddenCount) {
+                        Array.from(tr.children).forEach(td => {
+                            if (td.style.display === 'none') td.remove();
+                        });
+                    }
+                });
+            });
+        };
+
+        const stripStickyForExport = (container) => {
+            if (!container) return;
+            container.querySelectorAll('.mf-frz, .mf-s1, th, td').forEach(el => {
+                el.classList.remove('mf-frz', 'mf-s1');
+                el.style.position = 'static';
+                el.style.left = '';
+                el.style.right = '';
+                el.style.top = '';
+                el.style.zIndex = '';
+                el.style.boxShadow = 'none';
+            });
+        };
+
         const exportCurrentViewAsImage = async () => {
             const btn = document.getElementById('btn-jpg');
-            const orig = btn?.textContent || '';
+            const orig = btn?.innerHTML || '';
             let capture = null;
             try {
                 if (btn) { btn.disabled = true;
@@ -7636,8 +8187,8 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                   <div class="em-name">${escapeHtml(s.name)}</div>
                   <div class="em-sub">${escapeHtml(s.address)}</div>
                   <div class="em-sub">${escapeHtml(s.contact)}</div>
-                  <div class="em-footer">📄 ${escapeHtml(tabLabel)} &nbsp;•&nbsp; এক্সপোর্ট: ${time}</div>
-                  <div class="em-footer" style="color:var(--maroon-600,#7a1f2b);font-weight:600;">🔍 ফিল্টার: ${escapeHtml(getActiveFilterDescription())}</div>
+                  <div class="em-footer">${escapeHtml(tabLabel)} &nbsp;·&nbsp; ${time}</div>
+                  ${getExportFilterCaption() ? `<div class="em-footer" style="color:var(--maroon-600,#7a1f2b);font-weight:600;">তালিকা: ${escapeHtml(getExportFilterCaption())}</div>` : ''}
                 </div>
               `;
                 capture.appendChild(header);
@@ -7655,27 +8206,17 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 const clonedMain = mainEl.cloneNode(true);
                 clonedMain.removeAttribute('id');
                 clonedMain.className = 'export-main';
+                if (currentTab === 'members') prepareMemberExportNames(clonedMain);
+                prepareMonthlyExportReadOnlyValues(clonedMain);
                 capture.appendChild(clonedMain);
-
-                // 🆕 [পয়েন্ট ৫] "📐 এক্সপোর্ট সেটিংস"-এ মাসিক/বার্ষিক ট্যাবের জন্য সেভ করা
-                // কলাম-বাছাই এতদিন সংরক্ষিত হলেও কোথাও প্রয়োগ হচ্ছিল না (হেল্পার ফাংশন বানানো
-                // ছিল কিন্তু কল করা হয়নি)। এখন এখানে প্রয়োগ করা হচ্ছে — টিক-না-দেওয়া কলাম
-                // ক্লোনের ভেতর থেকে (শুধু এক্সপোর্টে, আসল স্ক্রিনে না) লুকিয়ে ফেলা হয়।
-                const _tabColInfo = typeof _currentTabExportColumnInfo === 'function' ? _currentTabExportColumnInfo() : null;
-                if (_tabColInfo) {
-                    const _tabPrefs = getExportPreferences(_tabColInfo.exportType);
-                    const _tabDefaultChecked = _tabColInfo.exportType === 'monthly' ? EXPORT_MONTHLY_DEFAULT_CHECKED : EXPORT_YEARLY_DEFAULT_CHECKED;
-                    const _tabChecked = _tabPrefs.exportColumns.length ? _tabPrefs.exportColumns : _tabDefaultChecked;
-                    const _tabHidden = _tabColInfo.allKeys.filter(k => !_tabChecked.includes(k));
-                    hideExportColumnsInClone(clonedMain, _tabHidden);
-                }
-
-                injectExportCallButtons(capture);
+                stripStickyForExport(capture);
+                if (currentTab === 'members') prepareMemberExportLayout(capture, true);
+                if (currentTab === 'monthly') prepareMonthlyExportLayout(capture);
 
                 await embedAllImagesInElement(capture);
                 const canvas = await html2canvas(capture, {
                     backgroundColor: '#f6f3ea',
-                    scale: 2,
+                    scale: exportCaptureScale(capture),
                     useCORS: true,
                 });
 
@@ -7696,7 +8237,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             } finally {
                 if (capture) capture.remove();
                 if (btn) { btn.disabled = false;
-                    btn.textContent = orig; }
+                    btn.innerHTML = orig; }
             }
         };
 
@@ -7736,7 +8277,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 </div>
               `;
                 await embedAllImagesInElement(capture);
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -7776,8 +8317,12 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             `;
             document.body.appendChild(area);
             document.body.classList.add('printing-single-item');
+            const landscapeStyle = document.createElement('style');
+            landscapeStyle.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+            document.head.appendChild(landscapeStyle);
             const cleanup = () => {
                 area.remove();
+                landscapeStyle.remove();
                 document.body.classList.remove('printing-single-item');
                 window.removeEventListener('afterprint', cleanup);
             };
@@ -7819,7 +8364,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 </div>
               `;
                 await embedAllImagesInElement(capture);
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -7859,8 +8404,12 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             `;
             document.body.appendChild(area);
             document.body.classList.add('printing-single-item');
+            const landscapeStyle = document.createElement('style');
+            landscapeStyle.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+            document.head.appendChild(landscapeStyle);
             const cleanup = () => {
                 area.remove();
+                landscapeStyle.remove();
                 document.body.classList.remove('printing-single-item');
                 window.removeEventListener('afterprint', cleanup);
             };
@@ -8105,6 +8654,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
               <label style="margin-bottom:6px;">🆔 সদস্য আইডি নম্বরের ফরম্যাট</label>
               <div class="small muted" style="margin:4px 0 8px;">এখন: <b>${escapeHtml(window.mfIdFormat ? window.mfIdFormat(23) : 'MP-023')}</b> — প্রিফিক্স (MP), বিভাজক ও অঙ্ক-সংখ্যা এখান থেকে বদলানো যায়।</div>
               <button type="button" class="btn btn-outline btn-sm" data-idfmt-open="1">🆔 আইডি ফরম্যাট সেটিংস খুলুন</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-assign-ids-settings" style="margin-inline-start:6px;">🔢 আইডি নম্বর দিন</button>
             </div>
             <div style="border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:12px;">
               <label style="margin-bottom:10px;">🏠 সাইডবার ও ফুটার টেক্সট সম্পাদনা</label>
@@ -8217,7 +8767,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
               <label style="margin-bottom:10px;">পাতার শিরোনাম ও বিবরণ সম্পাদনা</label>
               ${CONFIG.TAB_ORDER.map(key => `
                 <div class="field">
-                  <label class="small muted">${CONFIG.TAB_ICONS[key]} ${escapeHtml(CONFIG.DEFAULT_SETTINGS.tabLabels[key])}</label>
+                  <label class="small muted">${tabIconHtml(key)} ${escapeHtml(CONFIG.DEFAULT_SETTINGS.tabLabels[key])}</label>
                   <input type="text" id="s-tablabel-${key}" value="${escapeHtml(getTabLabel(key))}" placeholder="শিরোনাম">
                   <textarea id="s-tabsub-${key}" rows="2" style="margin-top:6px;" placeholder="ডেসক্রিপশন">${escapeHtml(getTabSub(key))}</textarea>
                 </div>
@@ -8622,6 +9172,8 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 // আপডেট রাখা হচ্ছে — বিদ্যমান সেভ করা ভার্সন দিয়ে শুরু, যাতে অন্য কোনো
                 // সেটিংস বদলে Save করলে আগের এম্বেড-লোগো হারিয়ে না যায়
                 pendingLogoDataUrl = state.settings.logoDataUrl || null;
+                const logoUrlInputEl = document.getElementById('s-logo-url');
+                if (logoUrlInputEl) logoUrlInputEl.addEventListener('input', () => { pendingLogoDataUrl = ''; });
                 const logoFileInputEl = document.querySelector('[data-image-input="s-logo-url"]');
                 if (logoFileInputEl) logoFileInputEl.addEventListener('change', async () => {
                     const file = logoFileInputEl.files && logoFileInputEl.files[0];
@@ -9584,11 +10136,9 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             return `
             <h3>⚙️ টেবিল সেটিংস</h3>
             ${hubTabsHtml('cols', tableId)}
-            <p class="muted small" style="margin:4px 0 14px;">কোন কলাম দেখাবেন, তাদের ক্রম, প্রস্থ ও নাম এখান থেকে ঠিক করুন। 🗑 দিয়ে কলাম সম্পূর্ণ ডিলিট করা যায়, নিচের বাটন দিয়ে নতুন কাস্টম কলাম (প্রতি-এন্ট্রি টেক্সট) যোগ করা যায়।</p>
             <div class="no-print" style="margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn btn-outline btn-sm" id="col-settings-add-new">➕ নতুন কলাম যোগ করুন</button>
             </div>
-            <p class="small" style="margin:0 0 10px;color:var(--gold-600,#a9822f);">🌐 প্রতিটা কলামের পাশের চেকবক্স (দেখাবে/লুকাবে) ক্লিক করলেই সাথে সাথে কার্যকর হয় — Save চাপার দরকার নেই — এবং তা সবসময় সব ইউজারের প্যানেলেও একইভাবে প্রয়োগ হয়। "সংরক্ষণ করুন" বাটন শুধু নাম/প্রস্থ/ক্রম বদলানোর জন্য প্রয়োজন। এটা এখন থেকে সবগুলো মেনুর জন্যই একই নিয়মে কাজ করে।</p>
             <div class="col-quick-bar no-print" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;">
               <button type="button" class="btn btn-outline btn-sm" id="cq-user-all" title="ইউজার প্যানেলে সব কলাম দেখাবে (এডমিন নিজে লুকালেও)">👥 ইউজারে সব দেখাও</button>
               <button type="button" class="btn btn-outline btn-sm" id="cq-user-same" title="ইউজার ভিউ আবার এডমিনের সেটিং অনুযায়ী (সব 'এডমিনের মতো')">👁 ইউজার = এডমিনের মতো</button>
@@ -9599,13 +10149,13 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             <div class="col-settings-list" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding-right:4px;">
               ${rows.map(c => _columnSettingsRowHtml(c, tableId)).join('')}
             </div>
-            <div class="modal-actions" style="justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:10px;">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="modal-actions mfcs-actions">
+              <div class="mfcs-action-tools">
                 <button class="btn btn-outline btn-sm" id="col-settings-reset">🔄 ডিফল্টে ফিরুন</button>
                 <button class="btn btn-outline btn-sm" id="col-settings-publish-all" title="আপনার সাজানো সব টেবিলের কলাম-ক্রম/প্রস্থ এখনই সব ইউজার প্যানেলে পাঠান">🌐 সব টেবিল ইউজারদের কাছে পাঠান</button>
                 <button class="btn btn-outline btn-sm" id="col-settings-reset-user-widths" title="শুধু ইউজার/পার্সোনাল প্যানেলের প্রস্থ মুছে ডিফল্টে ফেরায় — এডমিনের নিজের প্রস্থ ও অন্য সেটিং অক্ষত">👥 ইউজার প্রস্থ ডিফল্টে ফেরান</button>
               </div>
-              <div style="display:flex;gap:10px;">
+              <div class="mfcs-action-primary">
                 <button class="btn btn-outline" id="col-settings-cancel">বাতিল</button>
                 <button class="btn btn-primary" id="col-settings-save">সংরক্ষণ করুন</button>
               </div>
@@ -9626,29 +10176,23 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             let dragEl = null;
             const getRows = () => Array.from(listEl.querySelectorAll('.col-settings-row'));
 
-            // প্রথম/শেষ সারি লক করে হ্যান্ডেলের চেহারা ও draggable-property আপডেট করে
+            // সব সারির ড্র্যাগ-হ্যান্ডেল সক্রিয় রাখে; ক্রমবদল ▲▼ বাটনেও করা যায়
             const applyLockedStyles = () => {
-                const rows = getRows();
-                rows.forEach((row, i) => {
-                    const locked = rows.length > 1 && (i === 0 || i === rows.length - 1);
-                    row.draggable = !locked;
+                    getRows().forEach(row => {
+                        row.draggable = true;
                     const handle = row.querySelector('.col-drag-handle');
                     if (handle) {
-                        handle.style.cursor = locked ? 'not-allowed' : 'grab';
-                        handle.style.opacity = locked ? '.35' : '1';
-                        handle.title = locked ? 'প্রথম/শেষ কলাম ফিক্সড — সরানো যাবে না' : 'ড্র্যাগ করে ক্রম বদলান';
+                            handle.style.cursor = 'grab';
+                            handle.style.opacity = '1';
+                            handle.title = 'ড্র্যাগ করে ক্রম বদলান';
                     }
                 });
             };
             applyLockedStyles();
 
-            // মাউস দিয়ে ড্র্যাগ করলে target-এর আগে/পরে যেখানে ছাড়া হচ্ছে সেখানে বসায়,
-            // কিন্তু প্রথম সারির আগে বা শেষ সারির পরে বসতে দেয় না (locked position রক্ষা করে)
+                // মাউস/টাচে ড্র্যাগ করলে target সারির অবস্থান অনুযায়ী আগে বা পরে বসায়
             const _reorderTo = (targetRow, clientY) => {
-                const rows = getRows();
-                const firstRow = rows[0], lastRow = rows[rows.length - 1];
-                if (targetRow === firstRow) { listEl.insertBefore(dragEl, firstRow.nextSibling); return; }
-                if (targetRow === lastRow) { listEl.insertBefore(dragEl, lastRow); return; }
+                    if (!dragEl || !targetRow || dragEl === targetRow) return;
                 const rect = targetRow.getBoundingClientRect();
                 const before = clientY < rect.top + rect.height / 2;
                 listEl.insertBefore(dragEl, before ? targetRow : targetRow.nextSibling);
@@ -10117,7 +10661,11 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                         '.mfcs-dirty{display:none;padding:8px 12px;border-radius:10px;background:var(--gold-100,#f5e9c8);color:var(--emerald-800,#1c4a41);font-size:13px;font-weight:700}' +
                         '.mfcs-dirty.on{display:block}' +
                         '#col-settings-save.mfcs-pulse{box-shadow:0 0 0 3px var(--gold-300,#d9b45a)}' +
-                        '.modal .modal-actions.mfcs-sticky{position:sticky;bottom:0;background:var(--paper,#fff);padding:10px 0 4px;margin-top:10px;border-top:1px solid var(--line,#ddd);z-index:6}' +
+                        '.modal .modal-actions.mfcs-sticky{position:sticky;bottom:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:var(--paper,#fff);padding:6px 0 2px;margin-top:8px;border-top:1px solid var(--line,#ddd);z-index:6}' +
+                        '.modal .modal-actions.mfcs-sticky .mfcs-action-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}' +
+                        '.modal .modal-actions.mfcs-sticky .mfcs-action-primary{display:flex;justify-content:flex-end;gap:6px}' +
+                        '.modal .modal-actions.mfcs-sticky .btn{flex:0 1 auto;min-height:32px;padding:4px 8px;font-size:12px;line-height:1.25;white-space:normal}' +
+                        '.modal .modal-actions.mfcs-sticky .mfcs-action-primary .btn{min-width:76px}' +
                         '@media (max-width:600px){.col-settings-list{max-height:58vh !important}}';
                     if (!document.getElementById('mfcs-style')) { const st = document.createElement('style'); st.id = 'mfcs-style'; st.textContent = ENH_CSS; document.head.appendChild(st); }
                     const actions = modalBox.querySelector('.modal-actions'); if (actions) actions.classList.add('mfcs-sticky');
@@ -10138,9 +10686,8 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                             const cb = row.querySelector('.col-visible-toggle'); if (cb && cb.checked) on++;
                             row.classList.toggle('mfcs-off', !!(cb && !cb.checked));
                             const up = row.querySelector('.mfcs-up'), dn = row.querySelector('.mfcs-dn');
-                            const lockedRow = rows.length > 1 && (i === 0 || i === rows.length - 1);
-                            if (up) up.disabled = lockedRow || i <= 1;
-                            if (dn) dn.disabled = lockedRow || i >= rows.length - 2;
+                            if (up) up.disabled = i === 0;
+                            if (dn) dn.disabled = i === rows.length - 1;
                         });
                         countEl.textContent = '👁 দেখানো: ' + on + ' / ' + rows.length;
                     };
@@ -10182,8 +10729,8 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                             const mv = document.createElement('span'); mv.className = 'mfcs-mv';
                             mv.innerHTML = '<button type="button" class="mfcs-up" title="একধাপ ওপরে" aria-label="ওপরে সরান">▲</button><button type="button" class="mfcs-dn" title="একধাপ নিচে" aria-label="নিচে সরান">▼</button>';
                             handle.insertAdjacentElement('afterend', mv);
-                            mv.querySelector('.mfcs-up').onclick = () => { const p = row.previousElementSibling; if (p && rowsOf().indexOf(p) >= 1) { listEl.insertBefore(row, p); markDirty(); refresh(); row.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } };
-                            mv.querySelector('.mfcs-dn').onclick = () => { const n = row.nextElementSibling; const all = rowsOf(); if (n && all.indexOf(n) <= all.length - 2) { listEl.insertBefore(n, row); markDirty(); refresh(); row.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } };
+                            mv.querySelector('.mfcs-up').onclick = () => { const p = row.previousElementSibling; if (p) { listEl.insertBefore(row, p); markDirty(); refresh(); row.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } };
+                            mv.querySelector('.mfcs-dn').onclick = () => { const n = row.nextElementSibling; if (n) { listEl.insertBefore(n, row); markDirty(); refresh(); row.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } };
                         }
                         const bits = badgesFor(row);
                         if (bits.length) {
@@ -10337,10 +10884,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             sortOrder: 'none', // 'none' | 'desc' (বেশি→কম) | 'asc' (কম→বেশি)
             // 🆕 [ধাপ ২] এক্সপোর্টে (JPG/প্রিন্ট) সর্বমোট টাকার হিসাব লাইন দেখাবে কিনা
             showTotal: false,
-            // 🆕 [ধাপ ৩] "কোন কোন কলাম প্রিন্ট/JPG এক্সপোর্টে থাকবে" — শুধু members-list/
-            // selected-members এক্সপোর্টে ব্যবহৃত হয়। খালি অ্যারে মানে এখনো এডমিন নিজে
-            // কিছু বেছে নেননি — তখন পুরনো ডিফল্ট আচরণ (নাম/পিতা/মোবাইল/মোট/অবস্থা) বজায় থাকে।
-            exportColumns: []
         });
 
         // এই exportType-এর বর্তমান প্রেফারেন্স রিটার্ন করে — গ্লোবাল ডকুমেন্টে কিছু না
@@ -10354,8 +10897,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 paidFilter: ['paid', 'unpaid'].includes(t.paidFilter) ? t.paidFilter : 'all',
                 columnWidths: { ...(t.columnWidths || {}) },
                 sortOrder: ['desc', 'asc'].includes(t.sortOrder) ? t.sortOrder : 'none',
-                showTotal: !!t.showTotal,
-                exportColumns: Array.isArray(t.exportColumns) ? t.exportColumns.slice() : []
+                showTotal: !!t.showTotal
             };
         };
 
@@ -10489,7 +11031,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         const exportThWithWidth = (widths, key, thClass, label) => {
             const widthStyle = widths[key] ? `width:${widths[key]}px;` : '';
             const classAttr = thClass ? ` class="${thClass}"` : '';
-            return `<th${classAttr}${widthStyle ? ` style="${widthStyle}"` : ''}>${label}</th>`;
+            return `<th data-col-key="${escapeHtml(key)}"${classAttr}${widthStyle ? ` style="${widthStyle}"` : ''}>${label}</th>`;
         };
         window.exportThWithWidth = exportThWithWidth;
 
@@ -10521,11 +11063,8 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // পুরো "📐 এক্সপোর্ট সেটিংস" মোডালের HTML — tableId/defaultColumns থেকে বর্তমান
         // দৃশ্যমান কলামের তালিকা (কলাম-সেটিংস থেকে) আর exportType থেকে সেভ করা
         // এক্সপোর্ট-প্রেফারেন্স পড়ে বানায়
-        // 🆕 [ধাপ ৩] "কোন কোন কলাম প্রিন্ট/JPG-তে থাকবে" — সদস্য-তালিকা-ভিত্তিক এক্সপোর্টে
-        // (members-list, selected-members) কোন কোন তথ্য যোগ করা যাবে তার তালিকা। 'নং'
-        // সবসময় স্বয়ংক্রিয়ভাবে থাকে, তাই এখানে নেই। এই একই তালিকা এক্সপোর্ট সেটিংস মোডালের
-        // চেকবক্স ও আসল এক্সপোর্ট-টেবিল বিল্ডার (selectedMembersTableHtml) — দুই জায়গাতেই
-        // ব্যবহৃত হয়, যাতে একই কী/লেবেল সবসময় সিঙ্কে থাকে।
+        // সদস্য-তালিকা-ভিত্তিক এক্সপোর্টের জন্য কলাম লেবেল/সেল সংজ্ঞা। কোন কলাম
+        // দেখাবে ও কী ক্রমে থাকবে তা Admin-এর members table config থেকে আসে।
         const EXPORT_MEMBER_COLUMN_DEFS = [
             { key: 'image', label: 'ছবি' },
             { key: 'idNumber', label: 'আইডি নং' },
@@ -10533,25 +11072,23 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             { key: 'father', label: 'পিতা/স্বামীর নাম' },
             { key: 'mobile', label: 'মোবাইল' },
             { key: 'email', label: 'ইমেইল' },
+            { key: 'whatsapp', label: 'WhatsApp নম্বর' },
+            { key: 'fbUsername', label: 'Facebook/Messenger' },
             { key: 'position', label: 'পদবি' },
+            { key: 'willingMonthly', label: 'মাসিক অনুদান ইচ্ছুক' },
             { key: 'total', label: 'মোট অনুদান' },
             { key: 'status', label: 'অবস্থা' },
             { key: 'willingMonthlyAmount', label: 'মাসিক পরিমাণ' },
+            { key: 'willingYearly', label: 'বার্ষিক অনুদান ইচ্ছুক' },
             { key: 'willingYearlyAmount', label: 'বার্ষিক পরিমাণ' },
             { key: 'joinDate', label: 'জয়েন ডেট' },
             { key: 'remarks', label: 'মন্তব্য' }
         ];
-        // এডমিন এখনো নিজে থেকে কিছু বেছে না নিলে (exportColumns খালি থাকলে) এই
-        // কী-গুলোই ডিফল্টভাবে টিক-দেওয়া দেখাবে — আগে যে কলামগুলো এক্সপোর্টে যেত ঠিক সেগুলোই,
-        // যাতে বিদ্যমান ব্যবহারকারীদের এক্সপোর্ট আচরণ অপরিবর্তিত থাকে।
-        const EXPORT_MEMBER_DEFAULT_CHECKED = ['name', 'father', 'mobile', 'total', 'status'];
+        // সদস্য এক্সপোর্টে Admin-এর দৃশ্যমান কলাম ও ক্রমই ব্যবহৃত হবে।
         window.EXPORT_MEMBER_COLUMN_DEFS = EXPORT_MEMBER_COLUMN_DEFS;
 
-        // 🆕 [পয়েন্ট ৫-৬] মাসিক ও বার্ষিক এক্সপোর্টেও এখন সদস্যবৃন্দের মতো একই ধরনের
-        // কলাম-বাছাই (ছবি/আইডি/পিতা/ইমেইল-সহ) — কিন্তু এগুলো টেবিল-বিল্ডার আলাদা না বানিয়ে
-        // বিদ্যমান জেনারিক "🖼️ JPG"/"🖨️ প্রিন্ট" (যেটা স্ক্রিনের বর্তমান ভিউ ক্লোন করে) এর
-        // উপর একটা কলাম-লুকানোর পোস্ট-প্রসেস হিসেবে প্রয়োগ হয় — data-col-key অ্যাট্রিবিউট
-        // ব্যবহার করে, যা প্রতিটা <th>-এ এমনিতেই থাকে (thHtmlWithResize)।
+        // এই ক্ষেত্র-তালিকাগুলো মাসিক/বার্ষিক ট্যাবের এক্সপোর্ট ধরন চিহ্নিত করে; কলাম
+        // দৃশ্যমানতা ও ক্রম সরাসরি স্ক্রিনের টেবিল থেকেই আসে।
         const EXPORT_MONTHLY_COLUMN_DEFS = [
             { key: 'image', label: 'ছবি' }, { key: 'idNumber', label: 'আইডি নং' },
             { key: 'name', label: 'নাম' }, { key: 'father', label: 'পিতা/স্বামী' },
@@ -10559,53 +11096,22 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             { key: 'amount', label: 'পরিমাণ' }, { key: 'month', label: 'মাস' },
             { key: 'date', label: 'তারিখ' }, { key: 'method', label: 'মেথড' }, { key: 'rno', label: 'রিসিপ্ট নং' }, { key: 'collector', label: 'সংগ্রাহক' }
         ];
-        const EXPORT_MONTHLY_DEFAULT_CHECKED = ['name', 'amount', 'month', 'method', 'rno'];
         const EXPORT_YEARLY_COLUMN_DEFS = [
             { key: 'image', label: 'ছবি' }, { key: 'idNumber', label: 'আইডি নং' },
             { key: 'name', label: 'নাম' }, { key: 'father', label: 'পিতা/স্বামী' },
             { key: 'mobile', label: 'মোবাইল' }, { key: 'email', label: 'ইমেইল' },
             { key: 'total', label: 'মোট' }, { key: 'status', label: 'অবস্থা' }
         ];
-        const EXPORT_YEARLY_DEFAULT_CHECKED = ['name', 'total', 'status'];
         window.EXPORT_MONTHLY_COLUMN_DEFS = EXPORT_MONTHLY_COLUMN_DEFS;
         window.EXPORT_YEARLY_COLUMN_DEFS = EXPORT_YEARLY_COLUMN_DEFS;
 
-        // captureEl-এর ভেতরের যেকোনো টেবিলে data-col-key মিলিয়ে hiddenKeys-এ থাকা
-        // কলাম (হেডার + প্রতিটা সারির একই ইনডেক্সের সেল) লুকিয়ে ফেলে — শুধু ক্যাপচার/ক্লোনের
-        // ভেতরে, আসল স্ক্রিনের DOM কখনো ছোঁয়া হয় না
-        const hideExportColumnsInClone = (captureEl, hiddenKeys) => {
-            if (!hiddenKeys || !hiddenKeys.length || !captureEl) return;
-            captureEl.querySelectorAll('table').forEach(table => {
-                const headRow = table.querySelector('thead tr');
-                if (!headRow) return;
-                const hideIdx = [];
-                Array.from(headRow.children).forEach((th, idx) => {
-                    const key = th.getAttribute('data-col-key');
-                    if (key && hiddenKeys.includes(key)) hideIdx.push(idx);
-                });
-                if (!hideIdx.length) return;
-                table.querySelectorAll('tr').forEach(tr => {
-                    hideIdx.forEach(idx => { const cell = tr.children[idx];
-                        if (cell) cell.style.display = 'none'; });
-                });
-            });
-        };
-        window.hideExportColumnsInClone = hideExportColumnsInClone;
-
-        // চলতি ট্যাব থেকে সংশ্লিষ্ট এক্সপোর্টType ও সম্পূর্ণ-কলাম-তালিকা বের করা — শুধু
-        // মাসিক/বার্ষিক ট্যাবে প্রযোজ্য (এডমিন এই দুই ট্যাবেই আলাদা এক্সপোর্ট-কলাম বাছাই করতে পারবেন)
+        // চলতি ট্যাব মাসিক/বার্ষিক কি না জানা — এই দুই ট্যাবের প্রিন্ট orientation landscape।
         const _currentTabExportColumnInfo = () => {
             if (currentTab === 'monthly') return { exportType: 'monthly', allKeys: EXPORT_MONTHLY_COLUMN_DEFS.map(c => c.key) };
             if (currentTab === 'yearly') return { exportType: 'yearly', allKeys: EXPORT_YEARLY_COLUMN_DEFS.map(c => c.key) };
             return null;
         };
         window._currentTabExportColumnInfo = _currentTabExportColumnInfo;
-
-        const _exportColumnCheckboxHtml = (key, label, checked) => `
-            <label style="display:flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--paper-raised);cursor:pointer;font-size:13.5px;">
-              <input type="checkbox" class="export-col-visible-checkbox" value="${escapeHtml(key)}" ${checked ? 'checked' : ''}>
-              ${escapeHtml(label)}
-            </label>`;
 
         const exportSettingsModalHtml = (tableId, exportType, defaultColumns) => {
             const prefs = getExportPreferences(exportType);
@@ -10655,19 +11161,9 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 <input type="checkbox" id="export-show-total" ${prefs.showTotal ? 'checked' : ''}> 💰 সর্বমোট টাকার হিসাব দেখাও (এক্সপোর্টে)
               </label>
             </div>
-            ${(exportType === 'members-list' || exportType === 'selected-members' || exportType === 'monthly' || exportType === 'yearly') ? (() => {
-                const colDefs = exportType === 'monthly' ? EXPORT_MONTHLY_COLUMN_DEFS : exportType === 'yearly' ? EXPORT_YEARLY_COLUMN_DEFS : EXPORT_MEMBER_COLUMN_DEFS;
-                const defaultChecked = exportType === 'monthly' ? EXPORT_MONTHLY_DEFAULT_CHECKED : exportType === 'yearly' ? EXPORT_YEARLY_DEFAULT_CHECKED : EXPORT_MEMBER_DEFAULT_CHECKED;
-                return `
-            <div style="margin-bottom:8px;">
-              <div style="font-weight:700;margin-bottom:8px;">☑️ কোন কোন তথ্য প্রিন্ট/JPG-তে থাকবে</div>
-              <p class="small muted" style="margin:0 0 8px;">যা যা টিক দেবেন শুধু সেগুলোই এক্সপোর্টে দেখাবে — নং সবসময় থাকবে।</p>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                ${colDefs.map(c => _exportColumnCheckboxHtml(c.key, c.label,
-                    prefs.exportColumns.length ? prefs.exportColumns.includes(c.key) : defaultChecked.includes(c.key))).join('')}
-              </div>
-            </div>`;
-            })() : ''}
+            <div class="small muted" style="margin:0 0 14px;">
+              এক্সপোর্টে কলামের দৃশ্যমানতা ও ক্রম Admin-এর “⚙️ টেবিল সেটিংস” অনুসরণ করবে। কলাম যোগ, লুকানো বা সাজাতে টেবিল সেটিংস ব্যবহার করুন।
+            </div>
             <div style="margin-bottom:8px;">
               <div style="font-weight:700;margin-bottom:8px;">📏 কলামের প্রস্থ (এক্সপোর্টে)</div>
               <p class="small muted" style="margin:0 0 8px;">কোন কলাম দেখাবেন তা "⚙️ টেবিল সেটিংস" থেকে ঠিক করুন — এখানে শুধু বর্তমানে দৃশ্যমান কলামগুলোর এক্সপোর্ট-প্রস্থ সেট করা যাবে।</p>
@@ -10701,11 +11197,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             const sortRadio = document.querySelector('input[name="export-sort-order"]:checked');
             const sortOrder = (sortRadio && ['desc', 'asc'].includes(sortRadio.value)) ? sortRadio.value : 'none';
             const showTotal = !!document.getElementById('export-show-total')?.checked;
-            // 🆕 [ধাপ ৩] "কোন কোন কলাম থাকবে" চেকবক্স — শুধু members-list/selected-members
-            // মোডালে রেন্ডার হয়; অন্য exportType-এ এই চেকবক্স DOM-এ নেই বলে খালি অ্যারে
-            // ফিরবে, যেটা getExportPreferences()-এ স্বাভাবিকভাবেই উপেক্ষিত থাকে (অব্যবহৃত)
-            const exportColumns = Array.from(document.querySelectorAll('.export-col-visible-checkbox:checked')).map(cb => cb.value);
-            return { monthMode, specificMonths, paidFilter, columnWidths, sortOrder, showTotal, exportColumns };
+            return { monthMode, specificMonths, paidFilter, columnWidths, sortOrder, showTotal };
         };
 
         // মোডাল খোলে — মাস-মোড রেডিও বদলালে "নির্দিষ্ট মাস" চেকবক্স-প্যানেল দেখায়/লুকায়,
@@ -11210,7 +11702,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 <div id="user-preset-panel" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">${userPresetPanelHtml()}</div>
               </div>
               <div class="user-layout-preview-frame-wrap">
-                <iframe id="user-layout-preview-iframe" src="${CONFIG.USER_SITE_PATH}?editorPreview=1" class="user-layout-preview-iframe"></iframe>
+                <iframe id="user-layout-preview-iframe" src="${escapeHtml((state.settings?.userSiteUrl && /^https?:\/\//i.test(state.settings.userSiteUrl.trim())) ? state.settings.userSiteUrl.trim() : CONFIG.USER_SITE_PATH)}${((state.settings?.userSiteUrl || CONFIG.USER_SITE_PATH).includes('?') ? '&' : '?')}editorPreview=1" class="user-layout-preview-iframe"></iframe>
               </div>
             `;
             document.body.appendChild(overlay);
@@ -12563,21 +13055,23 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // document.body-তে একবার বানানো হয়, যেটা রি-রেন্ডারে কখনো মুছে যায় না।
         const getGlobalChatImageInput = () => {
             let el = document.getElementById('chat-image-input-global');
-            if (el) return el;
-            el = document.createElement('input');
+            if (!el) {
+                el = document.createElement('input');
+                el.id = 'chat-image-input-global';
+                el.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;';
+                el.addEventListener('change', () => {
+                    const files = Array.from(el.files || []);
+                    el.value = '';
+                    if (!files.length) { _chatImgLog('ফাইল-পিকার বন্ধ হয়েছে, কোনো ছবি নির্বাচিত হয়নি'); return; }
+                    _chatImgLog('change ইভেন্ট এসেছে, লক্ষ্য =', _chatImagePickTarget, 'ছবির সংখ্যা =', files.length);
+                    if (_chatImagePickTarget === 'dm') sendDmImages(files); else sendChatImages(files);
+                });
+                document.body.appendChild(el);
+            }
             el.type = 'file';
-            el.id = 'chat-image-input-global';
             el.accept = 'image/*';
             el.multiple = true;
-            el.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;';
-            el.addEventListener('change', () => {
-                const files = Array.from(el.files || []);
-                el.value = '';
-                if (!files.length) { _chatImgLog('ফাইল-পিকার বন্ধ হয়েছে, কোনো ছবি নির্বাচিত হয়নি'); return; }
-                _chatImgLog('change ইভেন্ট এসেছে, লক্ষ্য =', _chatImagePickTarget, 'ছবির সংখ্যা =', files.length);
-                if (_chatImagePickTarget === 'dm') sendDmImages(files); else sendChatImages(files);
-            });
-            document.body.appendChild(el);
+            el.setAttribute('multiple', '');
             return el;
         };
         const pickChatImage = (target) => {
@@ -12618,11 +13112,18 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             try {
                 _chatImgLog('আপলোড শুরু (Apps Script-এ পাঠানো হচ্ছে)');
                 const imageUrls = [];
+                const failedUploads = [];
                 for (let i = 0; i < list.length; i++) {
-                    const u = await uploadImageToDrive(list[i], chatImageFileTag(displayName) + (list.length > 1 ? '_' + (i + 1) : ''), '', '', null, '', 'chat');
-                    if (u) imageUrls.push(u);
+                    try {
+                        const u = await uploadImageToDrive(list[i], chatImageFileTag(displayName) + (list.length > 1 ? '_' + (i + 1) : ''), '', '', null, '', 'chat');
+                        if (!u) throw new Error('ছবির লিংক পাওয়া যায়নি');
+                        imageUrls.push(u);
+                    } catch (uploadError) {
+                        failedUploads.push({ index: i + 1, message: uploadError && uploadError.message ? uploadError.message : 'অজানা এরর' });
+                        console.error(`[চ্যাট] ${i + 1} নম্বর ছবি আপলোড ব্যর্থ:`, uploadError);
+                    }
                 }
-                if (!imageUrls.length) throw new Error('কোনো ছবির URL পাওয়া যায়নি');
+                if (!imageUrls.length) throw new Error(failedUploads.length ? failedUploads[0].message : 'কোনো ছবির URL পাওয়া যায়নি');
                 _chatImgLog('Drive থেকে URL এলো:', imageUrls);
                 const msg = { id: uid(), text: '', imageUrl: imageUrls[0], imageUrls, sender: user.email, displayName, timestamp: new Date()
                         .toISOString() };
@@ -12639,7 +13140,11 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     }
                 }
                 renderMain();
-                toast(imageUrls.length > 1 ? `✅ ${toBengaliNum(imageUrls.length)}টি ছবি পাঠানো হয়েছে` : '✅ ছবি পাঠানো হয়েছে');
+                if (failedUploads.length) {
+                    toast(`⚠️ ${toBengaliNum(imageUrls.length)}টি ছবি পাঠানো হয়েছে; ${toBengaliNum(failedUploads.length)}টি ব্যর্থ (ছবি ${toBengaliNum(failedUploads[0].index)}): ${failedUploads[0].message}`);
+                } else {
+                    toast(imageUrls.length > 1 ? `✅ ${toBengaliNum(imageUrls.length)}টি ছবি পাঠানো হয়েছে` : '✅ ছবি পাঠানো হয়েছে');
+                }
             } catch (e) {
                 console.error('chat image send error', e);
                 toast('❌ ছবি পাঠানো যায়নি: ' + (e && e.message ? e.message : 'অজানা এরর'));
@@ -13595,12 +14100,20 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // এডমিন কার্ড চালু/বন্ধ ও ক্রম ঠিক করেন → app_settings/dashboard_config (সবার জন্য লাইভ; লেখা শুধু এডমিন)।
         // গোপনীয়তা: সদস্যের নাম/কার্যক্রম কেবল এডমিন বা "সদস্যের বিস্তারিত দেখার অনুমতি" থাকলে; নইলে শুধু যোগফল/সংখ্যা।
         // ======================================================================
-        const ERP_DEFAULT = { kpi: { on: true, order: 1 }, trend: { on: true, order: 2 }, dues: { on: true, order: 3 }, recent: { on: true, order: 4 } };
+        const ERP_DEFAULT = {
+            kpi: { on: true, order: 1, items: { income: true, expense: true, balance: true, due: true } },
+            trend: { on: true, order: 2 }, dues: { on: true, order: 3 }, recent: { on: true, order: 4 }
+        };
         const ERP_LABELS = { kpi: '📊 KPI কার্ড (আয়, ব্যয়, ব্যালেন্স, বকেয়া)', trend: '📈 ট্রেন্ড চার্ট (মাসভিত্তিক আয় বনাম ব্যয়)', dues: '⚠️ বকেয়া সতর্কতা', recent: '🕘 সাম্প্রতিক কার্যক্রম' };
+        const ERP_KPI_LABELS = { income: 'মোট আয়', expense: 'মোট ব্যয়', balance: 'ব্যালেন্স', due: 'মোট বকেয়া' };
         let _erpCfg = JSON.parse(JSON.stringify(ERP_DEFAULT));
         const _erpMerge = (cards) => {
             const out = JSON.parse(JSON.stringify(ERP_DEFAULT));
             Object.keys(out).forEach(k => { const c = cards && cards[k]; if (c) { out[k].on = c.on !== false; if (Number.isFinite(Number(c.order))) out[k].order = Number(c.order); } });
+            const savedKpiItems = cards && cards.kpi && cards.kpi.items;
+            Object.keys(out.kpi.items).forEach(k => {
+                if (savedKpiItems && Object.prototype.hasOwnProperty.call(savedKpiItems, k)) out.kpi.items[k] = savedKpiItems[k] !== false;
+            });
             return out;
         };
         try { const _c = JSON.parse(localStorage.getItem('mahfil_dash_cfg_v1') || 'null'); if (_c) _erpCfg = _erpMerge(_c); } catch (e) {}
@@ -13657,7 +14170,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         };
         const mfErpDash = () => {
             try {
-                const cards = Object.keys(_erpCfg).filter(k => _erpCfg[k].on).sort((a, b) => _erpCfg[a].order - _erpCfg[b].order);
                 const admin = typeof isAdminUser === 'function' && isAdminUser();
                 const canNames = admin || window.currentUserCanSeeMemberDetails === true;
                 const active = (state.members || []).filter(m => m.status !== 'নিষ্ক্রিয়');
@@ -13666,12 +14178,13 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     const coll = totalCollection(), exp = totalExpense(), bal = currentBalance();
                     let dueTotal = 0, dueMembers = 0;
                     active.forEach(m => { const d = _erpDue(m); if (d.amount > 0) { dueTotal += d.amount; dueMembers++; } });
-                    body.kpi = `<div class="mf-erp-kpis">
-                      <div class="mf-erp-kpi inc"><div class="k">মোট আয়</div><div class="v">${fmtMoney(coll)}</div><div class="s">মাসিক ${fmtMoney(totalMonthlyCollection())} • বার্ষিক ${fmtMoney(totalYearlyCollection())}</div></div>
-                      <div class="mf-erp-kpi exp"><div class="k">মোট ব্যয়</div><div class="v">${fmtMoney(exp)}</div><div class="s">${toBengaliNum(state.expenses.length)} টি এন্ট্রি</div></div>
-                      <div class="mf-erp-kpi ${bal >= 0 ? 'bal' : 'neg'}"><div class="k">ব্যালেন্স</div><div class="v">${fmtMoney(bal)}</div><div class="s">${bal >= 0 ? 'তহবিল উদ্বৃত্ত' : '⚠️ ঘাটতি'}</div></div>
-                      <div class="mf-erp-kpi due"><div class="k">মোট বকেয়া</div><div class="v">${fmtMoney(dueTotal)}</div><div class="s">${toBengaliNum(dueMembers)} জন সদস্যের</div></div>
-                    </div>`;
+                    const kpis = [
+                        _erpCfg.kpi.items.income ? `<div class="mf-erp-kpi inc"><div class="k">মোট আয়</div><div class="v">${fmtMoney(coll)}</div><div class="s">মাসিক ${fmtMoney(totalMonthlyCollection())} • বার্ষিক ${fmtMoney(totalYearlyCollection())}</div></div>` : '',
+                        _erpCfg.kpi.items.expense ? `<div class="mf-erp-kpi exp"><div class="k">মোট ব্যয়</div><div class="v">${fmtMoney(exp)}</div><div class="s">${toBengaliNum(state.expenses.length)} টি এন্ট্রি</div></div>` : '',
+                        _erpCfg.kpi.items.balance ? `<div class="mf-erp-kpi ${bal >= 0 ? 'bal' : 'neg'}"><div class="k">ব্যালেন্স</div><div class="v">${fmtMoney(bal)}</div><div class="s">${bal >= 0 ? 'তহবিল উদ্বৃত্ত' : '⚠️ ঘাটতি'}</div></div>` : '',
+                        _erpCfg.kpi.items.due ? `<div class="mf-erp-kpi due"><div class="k">মোট বকেয়া</div><div class="v">${fmtMoney(dueTotal)}</div><div class="s">${toBengaliNum(dueMembers)} জন সদস্যের</div></div>` : ''
+                    ].filter(Boolean);
+                    body.kpi = kpis.length ? `<div class="mf-erp-kpis">${kpis.join('')}</div>` : '';
                 }
                 if (_erpCfg.trend.on) body.trend = `<div class="mf-erp-card"><div class="mf-erp-h">📈 মাসভিত্তিক আয় বনাম ব্যয়</div>${_erpTrendSvg()}</div>`;
                 if (_erpCfg.dues.on) {
@@ -13691,8 +14204,9 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     }).join('') : '<div class="empty-state small" style="padding:14px;">এখনো কোনো কার্যক্রম নেই।</div>')
                         : '<div class="small muted">কার্যক্রমের তালিকা দেখতে এডমিনের অনুমতি লাগে।</div>') + `</div>`;
                 }
+                const cards = Object.keys(_erpCfg).filter(k => _erpCfg[k].on && body[k]).sort((a, b) => _erpCfg[a].order - _erpCfg[b].order);
                 const cfgBtn = admin ? `<button type="button" class="btn btn-outline btn-sm no-print" id="mf-erp-cfg">⚙️ কার্ড সাজান</button>` : '';
-                if (!cards.length) return admin ? `<div class="mf-erp"><div class="mf-erp-top"><b>ড্যাশবোর্ড</b>${cfgBtn}</div><div class="small muted">সব কার্ড বন্ধ আছে।</div></div>` : '';
+                if (!cards.length) return admin ? `<div class="mf-erp"><div class="mf-erp-top"><b>ড্যাশবোর্ড</b>${cfgBtn}</div><div class="small muted">সব কার্ড বন্ধ বা লুকানো আছে।</div></div>` : '';
                 const small = cards.filter(k => k === 'dues' || k === 'recent'), big = cards.filter(k => k === 'kpi' || k === 'trend');
                 // ক্রম অনুযায়ী বসানো: kpi/trend পুরো প্রস্থ; dues/recent পাশাপাশি জোড়ায় (মোবাইলে এক কলাম)
                 let html = '', pair = [];
@@ -13719,11 +14233,13 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 return keys.map((k, i) => `<div class="mf-erp-cfgrow">
                     <label><input type="checkbox" data-erp-on="${k}" ${draft[k].on ? 'checked' : ''}> <span>${ERP_LABELS[k]}</span></label>
                     <span><button type="button" class="btn btn-outline btn-sm" data-erp-up="${k}" ${i === 0 ? 'disabled' : ''} aria-label="উপরে">↑</button>
-                    <button type="button" class="btn btn-outline btn-sm" data-erp-dn="${k}" ${i === keys.length - 1 ? 'disabled' : ''} aria-label="নিচে">↓</button></span></div>`).join('');
+                    <button type="button" class="btn btn-outline btn-sm" data-erp-dn="${k}" ${i === keys.length - 1 ? 'disabled' : ''} aria-label="নিচে">↓</button></span></div>` +
+                    (k === 'kpi' ? `<div class="mf-erp-kpi-cfg">${Object.keys(ERP_KPI_LABELS).map(item => `<label><input type="checkbox" data-erp-kpi="${item}" ${draft.kpi.items[item] ? 'checked' : ''}> <span>${ERP_KPI_LABELS[item]}</span></label>`).join('')}</div>` : '')
+                ).join('');
             };
             openModal(`
               <h3>⚙️ ড্যাশবোর্ড কার্ড সাজান</h3>
-              <p class="small muted">চালু/বন্ধ ও ক্রম সবার জন্য (ইউজার ও পার্সোনাল প্যানেলসহ) লাইভ প্রযোজ্য হবে।</p>
+              <p class="small muted">এখানে Admin যে কার্ড চালু রাখবেন, User-রাও সেটিই দেখবেন। KPI-র প্রতিটি অংশ আলাদাভাবে চালু/বন্ধ করা যাবে।</p>
               <div id="erp-cfg-list">${draw()}</div>
               <div class="modal-actions"><button class="btn btn-outline" id="erp-cfg-reset">↩️ ডিফল্ট</button><button class="btn btn-outline" id="erp-cfg-cancel">বাতিল</button><button class="btn btn-primary" id="erp-cfg-save">সংরক্ষণ করুন</button></div>
             `, () => {
@@ -13738,6 +14254,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 };
                 const wire = () => {
                     list.querySelectorAll('[data-erp-on]').forEach(c => c.onchange = () => { draft[c.dataset.erpOn].on = c.checked; });
+                    list.querySelectorAll('[data-erp-kpi]').forEach(c => c.onchange = () => { draft.kpi.items[c.dataset.erpKpi] = c.checked; });
                     list.querySelectorAll('[data-erp-up]').forEach(b => b.onclick = () => swap(b.dataset.erpUp, -1));
                     list.querySelectorAll('[data-erp-dn]').forEach(b => b.onclick = () => swap(b.dataset.erpDn, 1));
                 };
@@ -13961,7 +14478,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 return `
                 <div class="no-print" style="display:flex;justify-content:flex-end;margin-bottom:8px;">${columnSettingsButtonHtml('top-donors')}</div>
                 <div class="table-wrap" style="border:none;">
-                  <table>
+                  <table data-tbl-key="top-donors">
                     <thead><tr>${theadHtml}</tr></thead>
                     <tbody>
                       ${topDonors.map((r, i) => `<tr>${visibleKeys.map(k => _cells[k] ? _cells[k].td(r, i) : '').join('')}</tr>`).join('')}
@@ -14400,7 +14917,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                         bar.setAttribute('data-mf-tk-done', '1');
                         let html = '';
                         if (!keyedTable(tb)) html += barBtn('mf-tk-cols', 'cols', 'টেবিল সেটিংস', 'এই টেবিলের কলাম দেখাও/লুকাও, নাম, প্রস্থ ও ক্রম');
-                        html += barBtn('mf-tk-box', 'tsize', 'টেবিল সেটিংস', 'পুরো টেবিলের প্রস্থ ও উচ্চতা (কম্পিউটার/মোবাইল আলাদা)');
+                        if (keyOf(tb) !== 'top-donors') html += barBtn('mf-tk-box', 'tsize', 'টেবিল সেটিংস', 'পুরো টেবিলের প্রস্থ ও উচ্চতা (কম্পিউটার/মোবাইল আলাদা)');
                         bar.insertAdjacentHTML('afterbegin', html);
                     });
                     // চার্ট-কার্ড (বার-চার্ট)
@@ -17548,9 +18065,9 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 image: { label: 'ছবি', td: (m) => `<td>${m.imageUrl ? `<img src="${escapeHtml(toDirectImageUrl(m.imageUrl))}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--line);">` : '—'}</td>` },
                 joinDate: { label: 'জয়েন ডেট', td: (m) => `<td>${escapeHtml(m.joinDate || '—')}</td>` },
                 // 🆕 এডিট-ফর্মে থাকা কিন্তু আগে কলাম হিসেবে ছিল না এমন ফিল্ডগুলো — এখন কলামেও আসবে
-                email: { label: 'ইমেইল', td: (m) => `<td>${escapeHtml(m.email || '—')}</td>` },
-                whatsapp: { label: 'WhatsApp নম্বর', td: (m) => `<td>${escapeHtml(m.whatsapp || '—')}</td>` },   // 🆕 [v16.5.41]
-                fbUsername: { label: 'Facebook/Messenger', td: (m) => `<td>${escapeHtml(m.fbUsername || '—')}</td>` },   // 🆕 [v16.5.41]
+                email: { label: 'ইমেইল', td: (m) => `<td>${emailLink(m.email)}</td>` },
+                whatsapp: { label: 'WhatsApp নম্বর', td: (m) => `<td>${messagingLink(m.whatsapp, 'wa')}</td>` },   // 🆕 [v16.5.41]
+                fbUsername: { label: 'Facebook/Messenger', td: (m) => `<td>${messagingLink(m.fbUsername, 'ms')}</td>` },   // 🆕 [v16.5.41]
                 position: { label: 'পদবি', td: (m) => `<td>${escapeHtml(m.position || 'সদস্য')}</td>` },
                 willingMonthly: { label: 'মাসিক অনুদান ইচ্ছুক', td: (m) => `<td>${m.willingMonthly ? '✅ হ্যাঁ' : '—'}</td>` },
                 // 🆕 [ধাপ ১: অনুদান-ভিন্নতা] প্রতিটা সদস্য আলাদা পরিমাণ অনুদান দিতে পারে বলে
@@ -17561,6 +18078,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 remarks: { label: 'মন্তব্য', td: (m) => `<td class="muted">${escapeHtml(m.remarks || '—')}</td>` },
                 actions: { label: 'কার্যক্রম', thClass: 'no-print', td: (m) => `<td class="no-print"><button class="btn btn-outline btn-sm" data-details="${m.id}">📋</button><button class="btn btn-outline btn-sm" data-edit="${m.id}">✎</button><button class="btn btn-outline btn-sm" data-quick-update="${m.id}" title="মাসিক সংগ্রহ (একাধিক মাস / এককালীন)">💰</button>${emailButtonHtml(m.id)}<button class="btn btn-danger btn-sm" data-del="${m.id}">🗑</button></td>` }
             };
+            const memberTableCellHtml = (key, html) => html.replace(/^<td(?=[\s>])/, `<td data-col-key="${escapeHtml(key)}"`);
             const _membersVisibleKeys = visibleColumnKeys('members', window.MEMBERS_DEFAULT_COLUMNS);
             const _membersColConfig = getColumnConfig('members', window.MEMBERS_DEFAULT_COLUMNS);
             // 🆕 নতুন কাস্টম কলাম (➕ নতুন কলাম যোগ করুন দিয়ে বানানো) হলে _membersColCells-এ
@@ -17584,6 +18102,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                  দিয়ে জোড়াতালি দেওয়া থাকায় এলোমেলো দেখাত। এখন একটা একক প্যানেলে মুড়ে সব
                  বাটন/আইডি/লজিক অক্ষত রেখে শুধু বাইরের স্পেসিং সুসংগত করা হলো। -->
             <div class="toolbar-panel no-print">
+            <div class="member-action-label">ফিল্টার ও সাজানো</div>
             <!-- 🆕 সদস্য ফিল্টার (+ সাজানো/সিলেক্ট টগল) — "নতুন সদস্য যোগ করুন" বাটনের উপরে, নিজস্ব সারিতে -->
             <div class="toolbar no-print" style="margin-top:-6px;">
               <select id="member-filter" class="filter-select">
@@ -17600,21 +18119,25 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 <button class="btn btn-outline btn-sm" id="btn-toggle-member-select" title="সিলেক্ট/মার্ক ফিচার হাইড বা আনহাইড করুন">${memberSelectHidden ? 'সিলেক্ট দেখান' : 'সিলেক্ট হাইড করুন'}</button>
               </div>
             </div>
+            <div class="member-action-label">দ্রুত কার্যক্রম</div>
             <!-- 🆕 নতুন সদস্য যোগ করুন + মাসিক সংগ্রহ — একই সারিতে পাশাপাশি -->
             <div class="toolbar no-print member-add-toolbar" style="margin-top:-6px;">
               ${dragResizeWrap('add-member', withVisibility('btn-add-member', `<button class="btn btn-primary" id="btn-add-member">${editableLabel('btn:add-member', getButtonLabel('add-member'))}</button>`))}
               <button class="btn btn-smart-collect" id="btn-monthly-collection" title="একাধিক মাসের চাঁদা একসাথে গ্রহণ করুন"><span class="ic">💰</span>মাসিক সংগ্রহ</button>
             </div>
-            <!-- 🆕 এক্সেল ইমপোর্ট/এক্সপোর্ট (সদস্য তালিকা) — "নতুন সদস্য যোগ করুন" বাটনের ঠিক নিচে,
-                 মোবাইলে পাশাপাশি সমান-প্রস্থ দুটি বাটন হিসেবে দেখানোর জন্য আলাদা সারি -->
+            <div class="member-action-label">আইডি ব্যবস্থাপনা</div>
+            <div class="toolbar no-print member-id-toolbar" style="margin-top:-6px;">
+            </div>
+            <div class="member-action-label">Excel আমদানি ও রপ্তানি</div>
+            <!-- Import-এর আগে নমুনা টেমপ্লেট পাওয়া যাবে; ডেটা-পরিবর্তনের আগে validation ও preview আগের মতোই থাকবে। -->
             <div class="toolbar no-print member-excel-toolbar" style="margin-top:-6px;">
               <input type="file" id="member-excel-input" accept=".xlsx,.xls" style="display:none;">
-              <button class="btn btn-outline btn-sm no-print" id="btn-assign-ids" title="যাদের আইডি নং নেই তাদের নম্বর দিন">🔢 আইডি নম্বর দিন</button>
-              <button class="btn btn-outline btn-sm no-print" data-idfmt-open="1" title="আইডির প্রিফিক্স (MP), বিভাজক ও অঙ্ক-সংখ্যা বদলান">🆔 আইডি ফরম্যাট</button>
+              <button class="btn btn-outline btn-sm no-print" id="btn-member-import-template" title="সদস্য ইমপোর্টের জন্য কলামসহ ফাঁকা Excel টেমপ্লেট ডাউনলোড করুন">📄 ইমপোর্ট টেমপ্লেট</button>
               <button class="btn btn-outline btn-sm no-print" id="btn-export-members-excel" title="সদস্য তালিকা এক্সেল ফাইলে ডাউনলোড করুন">📤 এক্সেল এক্সপোর্ট</button>
               <button class="btn btn-outline btn-sm no-print" id="btn-import-members-excel" title="এক্সেল ফাইল থেকে সদস্য যোগ/হালনাগাদ করুন">📥 এক্সেল ইমপোর্ট</button>
             </div>
             ${memberSelectHidden ? '' : `
+            <div class="member-action-label">নির্বাচিত সদস্য</div>
             <div class="toolbar no-print member-selection-toolbar" style="margin-top:-6px;">
               <div class="pill ${selectedMemberIds.size ? 'active' : 'muted'}" style="font-size:12.5px;padding:7px 14px;display:inline-block;">
                 ✅ নির্বাচিত: ${selectedMemberIds.size} জন
@@ -17632,6 +18155,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             <div class="pill active" style="font-size:12.5px;padding:7px 14px;margin-bottom:0;display:inline-block;">
               মোট: ${totalM} জন · সক্রিয়: ${activeM} জন · দেখানো: ${toBengaliNum(filtered.length)} জন
             </div>
+            <div class="member-action-label">তালিকা প্রদর্শন ও এক্সপোর্ট</div>
             <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;margin-bottom:0;flex-wrap:wrap;">${columnSettingsButtonHtml('members')}<button class="btn btn-outline btn-sm" id="btn-members-list-jpg" title="বর্তমানে দেখানো (সার্চ/ফিল্টার করা) সদস্য তালিকা JPG করুন">🖼️ তালিকা JPG</button><button class="btn btn-outline btn-sm" id="btn-members-list-print" title="বর্তমানে দেখানো সদস্য তালিকা প্রিন্ট করুন">🖨️ তালিকা প্রিন্ট</button>${exportSettingsButtonHtml('members-list')}</div>
             </div>
             <div class="table-wrap members-table-wrap fit-mobile">
@@ -17643,7 +18167,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                   ${filtered.length ? filtered.map((m, i) => `
                     <tr data-member-row="${m.id}">
                       ${memberSelectHidden ? '' : `<td class="no-print" style="text-align:center;"><input type="checkbox" data-member-select="${m.id}" ${selectedMemberIds.has(m.id) ? 'checked' : ''}></td>`}
-                      ${_membersVisibleKeys.map(k => _membersColCells[k] ? _membersColCells[k].td(m, i) : `<td>${escapeHtml((m.customFields && m.customFields[k]) || '—')}</td>`).join('')}
+                      ${_membersVisibleKeys.map(k => memberTableCellHtml(k, _membersColCells[k] ? _membersColCells[k].td(m, i) : `<td>${escapeHtml((m.customFields && m.customFields[k]) || '—')}</td>`)).join('')}
                     </tr>
                   `).join('') : `<tr><td colspan="${(memberSelectHidden ? 0 : 1) + (_membersVisibleKeys.length || 1)}"><div class="empty-state"><div class="em">👤</div>কোনো সদস্য পাওয়া যায়নি।</div></td></tr>`}
                 </tbody>
@@ -17912,7 +18436,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
 
         // 🆕 [v16.5.97] আইডি-নং নেই এমন সব সদস্যকে একসাথে নম্বর (প্রিভিউ → নিশ্চিত)
         document.addEventListener('click', (ev) => {
-            if (!(ev.target && ev.target.closest && ev.target.closest('#btn-assign-ids'))) return;
+            if (!(ev.target && ev.target.closest && ev.target.closest('#btn-assign-ids, #btn-assign-ids-settings'))) return;
             const noId = state.members.filter(m => !String(m.idNumber == null ? '' : m.idNumber).trim());
             if (!noId.length) { toast('✅ সবার আইডি নম্বর দেওয়া আছে'); return; }
             const build = (gapsFirst) => {
@@ -18087,35 +18611,80 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             XLSX.writeFile(wb, fileName, { cellStyles: true });
         };
 
+        const downloadMemberImportTemplate = async () => {
+            if (typeof XLSX === 'undefined') {
+                toast('⏳ এক্সেল লাইব্রেরি লোড হচ্ছে…');
+                let ok = false;
+                try { ok = window.mfLoadXlsx ? await window.mfLoadXlsx() : false; }
+                catch (err) {
+                    console.error(err);
+                    toast('❌ এক্সেল লাইব্রেরি লোড করা যায়নি — ' + ((err && err.message) || err));
+                    return;
+                }
+                if (!ok || typeof XLSX === 'undefined') {
+                    toast('❌ টেমপ্লেট তৈরি করা যায়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন');
+                    return;
+                }
+            }
+            try {
+                const wb = XLSX.utils.book_new();
+                const members = XLSX.utils.aoa_to_sheet([
+                    ['আইডি নম্বর', 'নাম', 'পিতা বা স্বামীর নাম', 'মোবাইল নাম্বার', 'ইমেইল', 'জয়েন ডেট', 'মন্তব্য']
+                ]);
+                members['!cols'] = [{ wch: 16 }, { wch: 24 }, { wch: 26 }, { wch: 18 }, { wch: 28 }, { wch: 16 }, { wch: 28 }];
+                XLSX.utils.book_append_sheet(wb, members, 'সদস্য তালিকা');
+                const instructions = XLSX.utils.aoa_to_sheet([
+                    ['সদস্য তালিকা ইমপোর্ট টেমপ্লেট'],
+                    ['নির্দেশনা'],
+                    ['১. সদস্য তালিকা শিটে হেডারের নিচে প্রতি সারিতে একজন সদস্যের তথ্য লিখুন।'],
+                    ['২. নাম আবশ্যক; আইডি নম্বর ফাঁকা থাকলে নতুন সদস্যের জন্য স্বয়ংক্রিয়ভাবে তৈরি হবে।'],
+                    ['৩. তারিখ YYYY-MM-DD ফরম্যাটে লিখুন; ফাঁকা কলাম বাদ রাখা যাবে।'],
+                    ['৪. ইমপোর্টে আগে যাচাই ও পূর্বরূপ দেখানো হবে; নিশ্চিত না করলে কোনো ডেটা সেভ হবে না।']
+                ]);
+                instructions['!cols'] = [{ wch: 100 }];
+                XLSX.utils.book_append_sheet(wb, instructions, 'নির্দেশনা');
+                XLSX.writeFile(wb, 'সদস্য_ইমপোর্ট_টেমপ্লেট.xlsx');
+                toast('✅ সদস্য ইমপোর্ট টেমপ্লেট ডাউনলোড শুরু হয়েছে');
+            } catch (err) {
+                console.error(err);
+                toast('❌ টেমপ্লেট ডাউনলোড করা যায়নি — ' + ((err && err.message) || err));
+            }
+        };
+
         const exportMembersToExcel = () => {
-            const dateStr = new Date().toISOString().slice(0, 10);
-            const cols = ['নং', 'নাম', 'পিতা/স্বামীর নাম', 'মোবাইল', 'ইমেইল', 'আইডি নম্বর', 'অবস্থা', 'মাসিক অনুদান ইচ্ছুক', 'মোট অনুদান (৳)', 'জয়েন ডেট', 'মন্তব্য'];
-            const title = `সদস্য তালিকা — মোট ${toBengaliNum(state.members.length)} জন — তারিখ ${dateStr}`;
-            const aoa = [
-                [title],
-                cols,
-                ...state.members.map((m, i) => [
-                    i + 1,
-                    m.name || '',
-                    m.father || '',
-                    m.mobile || '',
-                    m.email || '',
-                    m.idNumber || '',
-                    m.status || '',
-                    m.willingMonthly ? 'হ্যাঁ' : 'না',
-                    Number(memberTotal(m.id)) || 0,
-                    m.joinDate || '',
-                    m.remarks || ''
-                ])
-            ];
-            downloadStyledExcel(aoa, {
-                sheetName: 'সদস্য তালিকা',
-                fileName: `সদস্য_তালিকা_${dateStr}.xlsx`,
-                colWidths: [{ wch: 6 }, { wch: 24 }, { wch: 26 }, { wch: 16 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 26 }],
-                dataRowCount: state.members.length,
-                hasTotalRow: false
-            });
-            toast('✅ এক্সেল ফাইল ডাউনলোড হচ্ছে');
+            try {
+                const dateStr = new Date().toISOString().slice(0, 10);
+                const cols = ['নং', 'নাম', 'পিতা/স্বামীর নাম', 'মোবাইল', 'ইমেইল', 'আইডি নম্বর', 'অবস্থা', 'মাসিক অনুদান ইচ্ছুক', 'মোট অনুদান (৳)', 'জয়েন ডেট', 'মন্তব্য'];
+                const title = `সদস্য তালিকা — মোট ${toBengaliNum(state.members.length)} জন — তারিখ ${dateStr}`;
+                const aoa = [
+                    [title],
+                    cols,
+                    ...state.members.map((m, i) => [
+                        i + 1,
+                        m.name || '',
+                        m.father || '',
+                        m.mobile || '',
+                        m.email || '',
+                        m.idNumber || '',
+                        m.status || '',
+                        m.willingMonthly ? 'হ্যাঁ' : 'না',
+                        Number(memberTotal(m.id)) || 0,
+                        m.joinDate || '',
+                        m.remarks || ''
+                    ])
+                ];
+                downloadStyledExcel(aoa, {
+                    sheetName: 'সদস্য তালিকা',
+                    fileName: `সদস্য_তালিকা_${dateStr}.xlsx`,
+                    colWidths: [{ wch: 6 }, { wch: 24 }, { wch: 26 }, { wch: 16 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 26 }],
+                    dataRowCount: state.members.length,
+                    hasTotalRow: false
+                });
+                toast('✅ সদস্য তালিকার Excel ডাউনলোড শুরু হয়েছে');
+            } catch (err) {
+                console.error(err);
+                toast('❌ Excel এক্সপোর্ট করা যায়নি — ' + ((err && err.message) || err));
+            }
         };
 
         const exportSelectedMembersToExcel = () => {
@@ -18218,9 +18787,8 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // ======================================================================
         // 🆕 STEP 9 — "নির্বাচিত সদস্যবৃন্দ" (JPG/প্রিন্ট এক্সপোর্ট) টেবিলে আলাদা কলাম-কনফিগ না
         // বানিয়ে, "সদস্য তালিকা" (members) টেবিলের কলাম-কনফিগই পুনরায় ব্যবহার করা হলো
-        // (হাইড/লুকানো ও নাম বদলানো এখানেও প্রযোগ হবে) — শুধু এই এক্সপোর্ট-টেবিলে প্রাসঙ্গিক
-        // কলামগুলোর (no/name/father/mobile/total/status) মধ্যে যেগুলো members-এ দৃশ্যমান
-        // সেগুলোই দেখানো হয়। এটা স্ট্যাটিক এক্সপোর্ট/প্রিন্ট আউটপুট বলে রিসাইজ-হ্যান্ডেল
+        // (হাইড/লুকানো, নাম বদলানো ও ক্রম এখানেও প্রয়োগ হবে) — members-এ দৃশ্যমান
+        // ও এক্সপোর্ট-সমর্থিত কলামগুলোই দেখানো হয়। এটা স্ট্যাটিক এক্সপোর্ট/প্রিন্ট আউটপুট বলে রিসাইজ-হ্যান্ডেল
         // বসানো হয়নি (কোনো ইন্টারেক্টিভ ড্র্যাগ থাকবে না)।
         // 🆕 [ধাপ ৬] exportType প্যারামিটার যোগ হলো (ডিফল্ট 'selected-members', ব্যাকওয়ার্ড-কম্প্যাটিবল) —
         // এখন "সদস্য তালিকা" (members-list) এক্সপোর্টও এই একই টেবিল-HTML পুনরায় ব্যবহার করতে পারবে,
@@ -18230,50 +18798,52 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 no: { label: 'নং', td: (m, i) => `<td>${i + 1}</td>` },
                 image: { label: 'ছবি', td: (m) => `<td>${m.imageUrl ? `<img src="${escapeHtml(toDirectImageUrl(m.imageUrl))}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--line);">` : '—'}</td>` },
                 idNumber: { label: 'আইডি নং', td: (m) => `<td>${escapeHtml(m.idNumber || '—')}</td>` },
-                name: { label: 'নাম', td: (m) => `<td>${escapeHtml(m.name)}</td>` },
+                name: { label: 'নাম', td: (m) => `<td>${escapeHtml(m.name || m.memberName || m.fullName || m.displayName || '—')}</td>` },
                 father: { label: 'পিতা/স্বামীর নাম', td: (m) => `<td class="muted">${escapeHtml(m.father)}</td>` },
-                mobile: { label: 'মোবাইল', td: (m) => `<td>${escapeHtml(m.mobile || '—')}</td>` },
-                email: { label: 'ইমেইল', td: (m) => `<td>${escapeHtml(m.email || '—')}</td>` },
-                whatsapp: { label: 'WhatsApp নম্বর', td: (m) => `<td>${escapeHtml(m.whatsapp || '—')}</td>` },   // 🆕 [v16.5.41]
-                fbUsername: { label: 'Facebook/Messenger', td: (m) => `<td>${escapeHtml(m.fbUsername || '—')}</td>` },   // 🆕 [v16.5.41]
+                mobile: { label: 'মোবাইল', td: (m) => `<td>${mobileLink(m.mobile)}</td>` },
+                email: { label: 'ইমেইল', td: (m) => `<td>${emailLink(m.email)}</td>` },
+                whatsapp: { label: 'WhatsApp নম্বর', td: (m) => `<td>${messagingLink(m.whatsapp, 'wa')}</td>` },   // 🆕 [v16.5.41]
+                fbUsername: { label: 'Facebook/Messenger', td: (m) => `<td>${messagingLink(m.fbUsername, 'ms')}</td>` },   // 🆕 [v16.5.41]
                 position: { label: 'পদবি', td: (m) => `<td>${escapeHtml(m.position || 'সদস্য')}</td>` },
                 total: { label: 'মোট অনুদান', thClass: 'num', td: (m) => `<td class="num">${fmtMoney(memberTotal(m.id))}</td>` },
                 status: { label: 'অবস্থা', td: (m) => `<td><span class="pill ${m.status === 'সক্রিয়' ? 'active' : 'muted'}">${escapeHtml(m.status)}</span></td>` },
+                willingMonthly: { label: 'মাসিক অনুদান ইচ্ছুক', td: (m) => `<td>${m.willingMonthly ? 'হ্যাঁ' : '—'}</td>` },
                 willingMonthlyAmount: { label: 'মাসিক পরিমাণ', thClass: 'num', td: (m) => `<td class="num">${m.willingMonthly && m.willingMonthlyAmount ? fmtMoney(m.willingMonthlyAmount) : '—'}</td>` },
+                willingYearly: { label: 'বার্ষিক অনুদান ইচ্ছুক', td: (m) => `<td>${m.willingYearly ? 'হ্যাঁ' : '—'}</td>` },
                 willingYearlyAmount: { label: 'বার্ষিক পরিমাণ', thClass: 'num', td: (m) => `<td class="num">${m.willingYearly && m.willingYearlyAmount ? fmtMoney(m.willingYearlyAmount) : '—'}</td>` },
                 joinDate: { label: 'জয়েন ডেট', td: (m) => `<td>${escapeHtml(m.joinDate || '—')}</td>` },
                 remarks: { label: 'মন্তব্য', td: (m) => `<td class="muted">${escapeHtml(m.remarks || '—')}</td>` }
             };
             const smExportPrefs = typeof getExportPreferences === 'function' ? getExportPreferences(exportType) : null;
-            // 🆕 [ধাপ ৩] এডমিন যদি এক্সপোর্ট সেটিংসে নিজে থেকে কলাম টিক দিয়ে থাকেন
-            // (exportColumns খালি না) তাহলে সেটাই এক্সপোর্ট-কলাম নির্ধারণ করে — 'নং' সবসময়
-            // যোগ হয়। এখনো কিছু বেছে না নিলে আগের আচরণ (স্ক্রিনে দৃশ্যমান কয়েকটা মূল কলাম) বজায় থাকে।
-            let visibleKeys;
-            if (smExportPrefs && Array.isArray(smExportPrefs.exportColumns) && smExportPrefs.exportColumns.length) {
-                visibleKeys = ['no', ...EXPORT_MEMBER_COLUMN_DEFS.map(c => c.key).filter(k => smExportPrefs.exportColumns.includes(k))];
-            } else {
-                const relevantKeys = ['no', 'name', 'father', 'mobile', 'total', 'status'];
-                const memberVisible = new Set(visibleColumnKeys('members', window.MEMBERS_DEFAULT_COLUMNS));
-                visibleKeys = relevantKeys.filter(k => k === 'no' || memberVisible.has(k));
-            }
             const memberConfig = getColumnConfig('members', window.MEMBERS_DEFAULT_COLUMNS);
+            const visibleKeys = visibleColumnKeys('members', window.MEMBERS_DEFAULT_COLUMNS)
+                .filter(k => k !== 'actions' && (_cells[k] || memberConfig.columns.some(c => c.key === k && c.custom)));
+            if (!visibleKeys.includes('name')) {
+                const idNumberIndex = visibleKeys.indexOf('idNumber');
+                visibleKeys.splice(idNumberIndex >= 0 ? idNumberIndex + 1 : 0, 0, 'name');
+            }
             // 🆕 [ধাপ ৫/৬] "📐 এক্সপোর্ট সেটিংস" (exportType অনুযায়ী)-এ সেভ করা কলাম-প্রস্থ
             // এখন এই <th>-এ ইনলাইন width হিসেবে বসে
             const smWidths = (smExportPrefs && smExportPrefs.columnWidths) || {};
             const theadHtml = visibleKeys.map(k => {
                 const cell = _cells[k];
                 const colConf = memberConfig.columns.find(c => c.key === k);
-                const displayLabel = (colConf && colConf.label) ? escapeHtml(colConf.label) : cell.label;
+                let displayLabel = (colConf && colConf.label) ? escapeHtml(colConf.label) : (cell ? cell.label : k);
+                if (k === 'whatsapp') displayLabel = 'WhatsApp<br>লিংক';
+                if (k === 'fbUsername') displayLabel = 'Facebook<br>/ Messenger';
                 const widthStyle = smWidths[k] ? `width:${smWidths[k]}px;` : '';
-                const classAttr = cell.thClass ? ` class="${cell.thClass}"` : '';
-                return `<th${classAttr}${widthStyle ? ` style="${widthStyle}"` : ''}>${displayLabel}</th>`;
+                const classAttr = cell && cell.thClass ? ` class="${cell.thClass}"` : '';
+                return `<th data-col-key="${escapeHtml(k)}"${classAttr}${widthStyle ? ` style="${widthStyle}"` : ''}>${displayLabel}</th>`;
             }).join('');
             return `
-          <div class="table-wrap" style="border:none;max-height:none;">
-            <table>
+          <div class="table-wrap member-list-export" style="border:none;max-height:none;">
+            <table class="member-export-table">
               <thead><tr>${theadHtml}</tr></thead>
               <tbody>
-                ${members.map((m, i) => `<tr>${visibleKeys.map(k => _cells[k].td(m, i)).join('')}</tr>`).join('')}
+                ${members.map((m, i) => `<tr>${visibleKeys.map(k => {
+                    const cell = _cells[k] ? _cells[k].td(m, i) : `<td>${escapeHtml((m.customFields && m.customFields[k]) || '—')}</td>`;
+                    return cell.replace(/^<td(?=[\s>])/, `<td data-col-key="${escapeHtml(k)}"`);
+                }).join('')}</tr>`).join('')}
               </tbody>
             </table>
           </div>
@@ -18315,8 +18885,9 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 </div>
                 <div class="export-main">${selectedMembersTableHtml(members)}${exportGrandTotalHtml('selected-members', members)}</div>
               `;
+                prepareMemberExportLayout(capture, true);
                 await embedAllImagesInElement(capture);
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -18357,15 +18928,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
               <h2 style="font-family:var(--font-display);margin:0 0 12px;">নির্বাচিত সদস্যবৃন্দ (${toBengaliNum(members.length)} জন)</h2>
               ${selectedMembersTableHtml(members)}${exportGrandTotalHtml('selected-members', members)}
             `;
-            document.body.appendChild(area);
-            document.body.classList.add('printing-single-item');
-            const cleanup = () => {
-                area.remove();
-                document.body.classList.remove('printing-single-item');
-                window.removeEventListener('afterprint', cleanup);
-            };
-            window.addEventListener('afterprint', cleanup);
-            window.print();
+            printMemberExportArea(area);
         };
 
         // ======================================================================
@@ -18416,8 +18979,10 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 </div>
                 <div class="export-main">${selectedMembersTableHtml(members, 'members-list')}${exportGrandTotalHtml('members-list', members)}</div>
               `;
+                stripStickyForExport(capture);
+                prepareMemberExportLayout(capture, true);
                 await embedAllImagesInElement(capture);
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -18432,7 +18997,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             } finally {
                 if (capture) capture.remove();
                 if (btn) { btn.disabled = false;
-                    btn.textContent = orig; }
+                    btn.innerHTML = orig; }
             }
         };
 
@@ -18457,15 +19022,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
               <h2 style="font-family:var(--font-display);margin:0 0 12px;">📋 সদস্য তালিকা (${toBengaliNum(members.length)} জন)</h2>
               ${selectedMembersTableHtml(members, 'members-list')}${exportGrandTotalHtml('members-list', members)}
             `;
-            document.body.appendChild(area);
-            document.body.classList.add('printing-single-item');
-            const cleanup = () => {
-                area.remove();
-                document.body.classList.remove('printing-single-item');
-                window.removeEventListener('afterprint', cleanup);
-            };
-            window.addEventListener('afterprint', cleanup);
-            window.print();
+            printMemberExportArea(area);
         };
 
         // ======================================================================
@@ -18593,7 +19150,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 </div>
               `;
                 await embedAllImagesInElement(capture);
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -19021,6 +19578,8 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             }
             const btnExportMembersExcel = document.getElementById('btn-export-members-excel');
             if (btnExportMembersExcel) btnExportMembersExcel.addEventListener('click', () => exportMembersToExcel());
+            const btnMemberImportTemplate = document.getElementById('btn-member-import-template');
+            if (btnMemberImportTemplate) btnMemberImportTemplate.addEventListener('click', () => downloadMemberImportTemplate());
             // 🆕 সিলেক্ট/মার্ক ফিচার হাইড/আনহাইড বাটন
             const btnToggleSel = document.getElementById('btn-toggle-member-select');
             if (btnToggleSel) btnToggleSel.addEventListener('click', () => {
@@ -19090,16 +19649,26 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // ওই মাসের টাকা দেননি তাদের পুরো সারি লাল হয়; বন্ধ করলে আগের স্বাভাবিক অবস্থা। শুধু দেখার
         // সুবিধা — কোনো ডেটা পরিবর্তন হয় না। সেটিং এই ডিভাইসেই (localStorage) সংরক্ষিত থাকে।
         const _UNPAID_RED_KEY = 'mf_monthly_unpaid_red_v1';
-        const getUnpaidRedCfg = () => {
+        const getUnpaidRedCfg = (monthKey) => {
             try {
                 const o = JSON.parse(localStorage.getItem(_UNPAID_RED_KEY) || '{}');
+                const mk = String(monthKey || currentMonth || '').trim();
+                const perMonth = o.months && typeof o.months === 'object' ? o.months[mk] : null;
+                const c = perMonth || o;
                 let d = parseInt(o.day, 10);
+                if (perMonth && parseInt(perMonth.day, 10) >= 1) d = parseInt(perMonth.day, 10);
                 if (!(d >= 1 && d <= 31)) d = 15;
-                return { on: !!o.on, day: d };
+                return { on: !!(perMonth ? perMonth.on : c.on), day: d };
             } catch (e) { return { on: false, day: 15 }; }
         };
-        const setUnpaidRedCfg = (patch) => {
-            try { localStorage.setItem(_UNPAID_RED_KEY, JSON.stringify({ ...getUnpaidRedCfg(), ...patch })); } catch (e) {}
+        const setUnpaidRedCfg = (patch, monthKey) => {
+            try {
+                const mk = String(monthKey || currentMonth || '').trim();
+                const o = JSON.parse(localStorage.getItem(_UNPAID_RED_KEY) || '{}');
+                const months = Object.assign({}, o.months || {});
+                months[mk] = Object.assign({}, months[mk] || { on: false, day: 15 }, patch);
+                localStorage.setItem(_UNPAID_RED_KEY, JSON.stringify({ ...o, months }));
+            } catch (e) {}
         };
         // নির্বাচিত মাসের কাট-অফ তারিখ (YYYY-MM-DD); মাসে দিন কম থাকলে (যেমন ৩১ → ৩০/২৮) শেষ দিনে নামিয়ে আনে
         const unpaidRedCutoffISO = (monthKey, day) => {
@@ -19221,6 +19790,11 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 return thHtmlWithResize(k, displayLabel, thClass, colConf ? colConf.width : null);
             }).join('');
             const _monthlyColCount = _monthlyVisibleKeys.length || 1;
+            const monthlyCellHtml = (key, html) => {
+                const cell = html || '<td>—</td>';
+                if (!/^<td\b/.test(cell) || /^<td\b[^>]*\bdata-col-key\s*=/.test(cell)) return cell;
+                return cell.replace(/^<td\b/, `<td data-col-key="${escapeHtml(key)}"`);
+            };
 
             let tableRows = '';
             let fmCount = 0;
@@ -19236,7 +19810,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     name: `<td>${m ? escapeHtml(m.name) : 'অজানা'}</td>`,
                     father: `<td class="muted small">${m ? escapeHtml(m.father) : ''}</td>`,
                     mobile: `<td class="muted small">${m ? mobileLink(m.mobile) : ''}</td>`,
-                    email: `<td class="muted small">${m ? escapeHtml(m.email || '—') : '—'}</td>`,
+                    email: `<td class="muted small">${m ? emailLink(m.email) : '—'}</td>`,
                     amount: `<td class="num">${fmtMoney(r.amount)}</td>`,
                     month: `<td>${escapeHtml(txnMonthLabel(r.month))}</td>`,
                     date: `<td>${fmtDate(r.date)}</td>`,
@@ -19251,11 +19825,11 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                         const cells = _filteredCells(r, i, m);
                         // 🆕 [বাগ ফিক্স] কাস্টম কলামের জন্য cells[k] খালি হওয়ায় সেল ফাঁকা
                         // থেকে যেত — এখানে customColTdHtml() দিয়ে এডিটেবল সেল বসানো হলো
-                        return `<tr data-monthly-row="${r.id}">${_monthlyVisibleKeys.map(k => {
-                            if (cells[k]) return cells[k];
+                        return `<tr data-monthly-row="${escapeHtml(r.id)}" data-monthly-entry-id="${escapeHtml(r.id)}" data-member-id="${escapeHtml(r.memberId)}">${_monthlyVisibleKeys.map(k => {
+                            if (cells[k]) return monthlyCellHtml(k, cells[k]);
                             const colConf = _monthlyColConfig.columns.find(c => c.key === k);
-                            if (colConf && colConf.custom) return customColTdHtml(r, k);
-                            return '';
+                            if (colConf && colConf.custom) return monthlyCellHtml(k, customColTdHtml(r, k));
+                            return monthlyCellHtml(k, '<td>—</td>');
                         }).join('')}</tr>`;
                     }).join('');
                 } else {
@@ -19286,7 +19860,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     name: `<td>${escapeHtml(m.name)}</td>`,
                     father: `<td class="muted small">${escapeHtml(m.father)}</td>`,
                     mobile: `<td class="muted small">${mobileLink(m.mobile)}</td>`,
-                    email: `<td class="muted small">${escapeHtml(m.email || '—')}</td>`,
+                    email: `<td class="muted small">${emailLink(m.email)}</td>`,
                     amount: `<td><input type="number" class="cell-input" data-member="${m.id}" data-field="amount" value="${entry ? entry.amount : ''}" min="0" placeholder="0" ${_roAttr}><span class="print-value num">${entry && Number(entry.amount) > 0 ? fmtMoney(entry.amount) : '—'}</span></td>`,
                     date: `<td><input type="date" class="cell-input" data-member="${m.id}" data-field="date" value="${entry && entry.date ? entry.date : ''}" ${_roAttr}><span class="print-value">${entry && entry.date ? fmtDate(entry.date) : '—'}</span></td>`,
                     method: `<td><select class="cell-input" data-member="${m.id}" data-field="method" ${_roAttr}>${methodOptionsHtml(entry ? entry.method : '')}</select><span class="print-value">${escapeHtml(entry && entry.method ? entry.method : '—')}</span>${window.mfSentTag ? window.mfSentTag(entry) : ''}</td>`,
@@ -19303,14 +19877,14 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                         // [data-field] ওয়্যারিং-এর মাধ্যমে upsertMonthly()-তে সেভ হয় (নিচে দেখুন)
                         const _isRed = _urc.on && isUnpaidByCutoff(m.id, currentMonth, _urc.day);
                         if (_isRed) _redCount++;
-                        return `<tr data-monthly-row="${m.id}"${_isRed ? ' class="unpaid-red-row"' : ''}>${_monthlyVisibleKeys.map(k => {
-                            if (cells[k]) return cells[k];
+                        return `<tr data-monthly-row="${escapeHtml(m.id)}" data-monthly-entry-id="${escapeHtml(entry ? entry.id : '')}" data-member-id="${escapeHtml(m.id)}"${_isRed ? ' class="unpaid-red-row"' : ''}>${_monthlyVisibleKeys.map(k => {
+                            if (cells[k]) return monthlyCellHtml(k, cells[k]);
                             const colConf = _monthlyColConfig.columns.find(c => c.key === k);
                             if (colConf && colConf.custom) {
                                 const val = (entry && entry.customFields && entry.customFields[k]) || '';
-                                return `<td><input type="text" class="cell-input" data-member="${m.id}" data-field="${escapeHtml(k)}" value="${escapeHtml(val)}" placeholder="—" ${_roAttr}><span class="print-value">${escapeHtml(val || '—')}</span></td>`;
+                                return monthlyCellHtml(k, `<td><input type="text" class="cell-input" data-member="${m.id}" data-field="${escapeHtml(k)}" value="${escapeHtml(val)}" placeholder="—" ${_roAttr}><span class="print-value">${escapeHtml(val || '—')}</span></td>`);
                             }
-                            return '';
+                            return monthlyCellHtml(k, '<td>—</td>');
                         }).join('')}</tr>`;
                     }).join('');
                 } else {
@@ -19369,7 +19943,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             </div>
             <div class="pill active" id="month-total-pill" style="font-size:13px;padding:8px 16px;display:inline-block;margin-bottom:6px;">${escapeHtml(displayLabel)} — মোট: ${fmtMoney(mTotal)}</div>
             ${monthlySummaryHtml(donorCount, paidCount, unpaidCount, paidPct, filtered)}
-            <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">${columnSettingsButtonHtml('monthly')}<button class="btn btn-outline btn-sm" id="btn-monthly-export-settings" title="প্রিন্ট/JPG-তে কোন কোন কলাম থাকবে বাছাই করুন">📐 এক্সপোর্ট সেটিংস</button></div>
+            <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">${columnSettingsButtonHtml('monthly')}<button class="btn btn-outline btn-sm" id="btn-monthly-export-settings" title="এক্সপোর্ট ফিল্টার ও কলাম-প্রস্থ ঠিক করুন">📐 এক্সপোর্ট সেটিংস</button></div>
             <div class="table-wrap">
               <table>
                 <thead><tr>${_monthlyTheadHtml}</tr></thead>
@@ -19599,7 +20173,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 <div class="export-main">${monthlyYearlyMatrixTableHtml(data)}</div>
               `;
                 await embedAllImagesInElement(capture);
-                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: 2, useCORS: true });
+                const canvas = await html2canvas(capture, { backgroundColor: '#f6f3ea', scale: exportCaptureScale(capture), useCORS: true });
                 const link = document.createElement('a');
                 const dd = String(now.getDate()).padStart(2, '0');
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -19614,7 +20188,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             } finally {
                 if (capture) capture.remove();
                 if (btn) { btn.disabled = false;
-                    btn.textContent = orig; }
+                    btn.innerHTML = orig; }
             }
         };
 
@@ -20694,8 +21268,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 renderMain();
                 toast(state.settings.monthlyRecordsEditMode ? '✅ মাসিক Edit Mode চালু হয়েছে' : '🔒 মাসিক Edit Mode বন্ধ হয়েছে');
             });
-            // 🆕 [পয়েন্ট ৫-৬] "📐 এক্সপোর্ট সেটিংস" — মাসিক তালিকার JPG/প্রিন্টে কোন কোন
-            // কলাম (ছবি/আইডি/পিতা/ইমেইল-সহ) থাকবে তা বাছাই করার জন্য
+            // মাসিক তালিকার JPG/প্রিন্টের ফিল্টার ও কলাম-প্রস্থ সেটিংস
             const btnMonthlyExportSettings = document.getElementById('btn-monthly-export-settings');
             if (btnMonthlyExportSettings) btnMonthlyExportSettings.addEventListener('click', () =>
                 openExportSettingsModal('monthly', 'monthly', window.MONTHLY_DEFAULT_COLUMNS));
@@ -20874,7 +21447,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 }).join('');
                 const colCount = visibleKeys.length || 1;
                 return headHtml(rows.length) + `
-              <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">${columnSettingsButtonHtml('yearly-unpaid')}<button class="btn btn-outline btn-sm" id="btn-yearly-export-settings" title="প্রিন্ট/JPG-তে কোন কোন কলাম থাকবে বাছাই করুন">📐 এক্সপোর্ট সেটিংস</button></div>
+              <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">${columnSettingsButtonHtml('yearly-unpaid')}<button class="btn btn-outline btn-sm" id="btn-yearly-export-settings" title="এক্সপোর্ট ফিল্টার ও কলাম-প্রস্থ ঠিক করুন">📐 এক্সপোর্ট সেটিংস</button></div>
               <div class="table-wrap"><table><thead><tr>${theadHtml}</tr></thead><tbody>${rows.length ? rows.map((m,i) => `<tr>${visibleKeys.map(k => _cells[k] ? _cells[k].td(m, i) : '').join('')}</tr>`).join('') : `<tr><td colspan="${colCount}"><div class="empty-state"><div class="em">🎉</div>সকলেই বার্ষিক অনুদান দিয়েছেন।</div></td></tr>`}</tbody></table></div>
             `;
             }
@@ -20906,7 +21479,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 }).join('');
                 const colCount = visibleKeys.length || 1;
                 return headHtml(rows.length) + `
-              <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">${columnSettingsButtonHtml('yearly-paid')}<button class="btn btn-outline btn-sm" id="btn-yearly-export-settings" title="প্রিন্ট/JPG-তে কোন কোন কলাম থাকবে বাছাই করুন">📐 এক্সপোর্ট সেটিংস</button></div>
+              <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">${columnSettingsButtonHtml('yearly-paid')}<button class="btn btn-outline btn-sm" id="btn-yearly-export-settings" title="এক্সপোর্ট ফিল্টার ও কলাম-প্রস্থ ঠিক করুন">📐 এক্সপোর্ট সেটিংস</button></div>
               <div class="table-wrap"><table><thead><tr>${theadHtml}</tr></thead><tbody>${rows.length ? rows.map((r,i) => `<tr>${visibleKeys.map(k => _cells[k] ? _cells[k].td(r, i) : '').join('')}</tr>`).join('') : `<tr><td colspan="${colCount}"><div class="empty-state"><div class="em">🧾</div>এখনো কেউ বার্ষিক অনুদান দেননি।</div></td></tr>`}</tbody></table></div>
             `;
             }
@@ -21332,8 +21905,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 });
             }));
             wireEmailButtons(); // 🆕 [ধাপ ৪] ✉️ ইমেইল বাটন
-            // 🆕 [পয়েন্ট ৫-৬] "📐 এক্সপোর্ট সেটিংস" — বার্ষিক (পেইড/আনপেইড) তালিকার JPG/
-            // প্রিন্টে কোন কোন কলাম (ছবি/আইডি/পিতা/ইমেইল-সহ) থাকবে তা বাছাই করার জন্য
+            // বার্ষিক তালিকার JPG/প্রিন্টের ফিল্টার ও কলাম-প্রস্থ সেটিংস
             const btnYearlyExportSettings = document.getElementById('btn-yearly-export-settings');
             if (btnYearlyExportSettings) btnYearlyExportSettings.addEventListener('click', () =>
                 openExportSettingsModal(yearlyFilter === 'paid' ? 'yearly-paid' : 'yearly-unpaid', 'yearly',
@@ -21809,6 +22381,10 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         };
         const mfImportFlow = async (type, file) => {
             const fname = (file && file.name) || 'ফাইল';
+            if (!/\.(xlsx|xls)$/i.test(fname)) {
+                impShowErrors(type, fname, [{ row: '—', col: 'ফাইল', msg: 'শুধু .xlsx বা .xls ফাইল ইমপোর্ট করা যাবে' }], []);
+                return;
+            }
             // 🆕 [v16.5.97] এক্সেল লাইব্রেরি লোড না থাকলে একাধিক সার্ভার থেকে লোড করে তারপর ইমপোর্ট (আগে সরাসরি এরর)
             if (typeof XLSX === 'undefined') {
                 toast('⏳ এক্সেল লাইব্রেরি লোড হচ্ছে…');
@@ -21832,6 +22408,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     impShowErrors(type, fname, [{ row: '—', col: 'ফাইল', msg: 'ফাইল পড়া যায়নি — সঠিক .xlsx ফরম্যাট কিনা দেখুন (' + (err && err.message || err) + ')' }], []);
                 }
             };
+            reader.onerror = () => impShowErrors(type, fname, [{ row: '—', col: 'ফাইল', msg: 'ফাইল পড়া যায়নি — ফাইলটি আবার বেছে চেষ্টা করুন' }], []);
             reader.readAsArrayBuffer(file);
         };
         window.mfImportFlow = mfImportFlow;
@@ -22576,7 +23153,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
               <div id="drive-other-list" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
             </div>
           </div>
-            </div>
           <div class="card no-print" style="margin-top:20px;">
             <div class="flex-between" style="margin-bottom:6px;">
               <strong style="font-family:var(--font-display);color:var(--emerald-900);">🩺 ডেটা স্বাস্থ্য পরীক্ষা</strong>
@@ -23934,7 +24510,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
               <div class="cd-replybar"></div>
               <div class="chat-input-area no-print">
                 <button class="btn btn-outline btn-attach" id="chat-attach-btn" type="button" title="একসাথে সর্বোচ্চ ১০টি ছবি পাঠান (প্রতি ছবি সর্বোচ্চ ১০ এমবি)" ${disabled}>📎</button>
-                <input type="file" id="chat-image-input" accept="image/*" style="display:none;">
                 <textarea id="chat-input" rows="1" placeholder="${ph}" ${disabled}></textarea>
                 <button class="btn btn-primary btn-send" id="chat-send-btn" ${disabled}>${isLoggedIn ? '📨 পাঠান' : '🔑 লগইন'}</button>
               </div>
@@ -23961,7 +24536,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             if (sendBtn) sendBtn.addEventListener('click', sendChatMessage);
             // 🆕 ছবি অ্যাটাচমেন্ট — 📎 বাটনে ক্লিক করলে ফাইল-পিকার খোলে, ছবি বাছাই করলেই পাঠানো হয়
             const attachBtn = document.getElementById('chat-attach-btn');
-            const imageInput = document.getElementById('chat-image-input');
             if (attachBtn) {
                 attachBtn.addEventListener('click', () => {
                     if (!window.currentUser) { openLoginModal(); return; }
@@ -24114,7 +24688,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     if (key === 'users' && reqCount > 0) badge = `<span class="notice-count-badge" style="background:var(--maroon-600);color:#fff;">${reqCount}</span>`;
                     if (!badge) badge = (window.mfNewBadge ? window.mfNewBadge(key, 'notice-count-badge') : ''); if (key === 'chat' && chatCount > 0) badge = `<span class="notice-count-badge" style="background:var(--emerald-500);color:#fff;">${chatCount}</span>`;
                     return `<button type="button" class="tab-menu-item ${key === currentTab ? 'active' : ''}" data-tab="${key}">
-                              <span class="tab-menu-icon">${CONFIG.TAB_ICONS[key]}</span>
+                              <span class="tab-menu-icon">${tabIconHtml(key)}</span>
                               <span class="tab-menu-label">${escapeHtml(getTabLabel(key))}</span>
                               ${badge}
                             </button>`;
@@ -24211,9 +24785,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             sidebar.className = 'mobile-sidebar';
             const s = state.settings;
             // 🆕 বাগ ফিক্স: হেডারের মতো এখানেও আসল লোগো/ছবি দেখানো হবে (আগে সবসময় স্থির 🕌 দেখাতো)
-            const markHtml2 = s.logoUrl && s.logoUrl.trim() !== '' ?
-                `<img src="${escapeHtml(toDirectImageUrl(s.logoUrl))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` :
-                `<span class="icon">${escapeHtml(s.logo || '☪')}</span>`;
+            const markHtml2 = `<img src="${LOCAL_BRAND_LOGO_SRC}" alt="প্রতিষ্ঠানের লোগো" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
 
             refreshReadStateForActiveTab(); // 🆕 সক্রিয় ট্যাবে থাকলে সেটা "দেখা হয়েছে" হিসেবে চিহ্নিত হবে
             const noticeCount = getUnreadCount('notices');
@@ -24250,7 +24822,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
               if (key === 'users' && reqCount > 0) badge = `<span class="badge" style="background:var(--maroon-600);color:#fff;">${reqCount}</span>`;
               if (!badge) badge = (window.mfNewBadge ? window.mfNewBadge(key, 'badge') : ''); if (key === 'chat' && chatCount > 0) badge = `<span class="badge" style="background:var(--emerald-500);color:#fff;">${chatCount}</span>`;
               return dragResizeWrap('tab:' + key, `<div class="sidebar-item ${key === currentTab ? 'active' : ''}" data-sidebar-tab="${key}">
-                <span class="icon">${CONFIG.TAB_ICONS[key]}</span>
+                <span class="icon">${tabIconHtml(key)}</span>
                 ${editableLabel('tabLabel:' + key, getTabLabel(key))}
                 ${badge}
                 ${visibilityToggleHtml('tab:' + key)}
@@ -24315,10 +24887,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         const renderShell = () => {
             const app = document.getElementById('app');
             const s = state.settings;
-            const logoUrl = s.logoUrl;
-            const markHtml = logoUrl && logoUrl.trim() !== '' ?
-                `<img src="${escapeHtml(toDirectImageUrl(logoUrl))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` :
-                escapeHtml(s.logo || '☪');
+            const markHtml = `<img src="${LOCAL_BRAND_LOGO_SRC}" alt="প্রতিষ্ঠানের লোগো" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
 
             const user = window.currentUser;
             const isLoggedIn = !!user;
@@ -24383,7 +24952,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             ${dragResizeWrap('fab-home', `<button class="fab-home" id="fab-home" aria-label="হোম">🏠</button>`)}
             <!-- 🆕 Edit Mode চালু থাকলে উপরে ডান পাশে বন্ধ করার আইকন বাটন -->
             ${isEditModeOn() ? `<button class="fab-exit-edit no-print" id="fab-exit-edit" aria-label="Edit Mode বন্ধ করুন" title="Edit Mode বন্ধ করুন">✕</button>` : ''}
-            <footer class="no-print">${escapeHtml(getFooterText())}</footer>
+            <footer class="no-print">${footerHtml(getFooterText())}</footer>
           `;
 
             renderTabs();
@@ -24398,59 +24967,22 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
 
             // ইভেন্ট
             document.getElementById('btn-print').addEventListener('click', () => {
-                // 🆕 [পয়েন্ট ৫] প্রিন্ট বাটন সরাসরি window.print() ব্যবহার করে বলে (কোনো
-                // ক্লোন/ক্যাপচার হয় না), মাসিক/বার্ষিক ট্যাবের "এক্সপোর্ট সেটিংস"-এর
-                // কলাম-বাছাই এখানে সাময়িক একটা <style> ট্যাগ দিয়ে প্রয়োগ করা হচ্ছে —
-                // th-এ data-col-key থাকলেও td-তে নেই, তাই কী-ম্যাচ করে হেডারের পজিশন
-                // (nth-child) বের করে সেই পজিশনের সব সেল (th+td) লুকানো হয় — আসল DOM
-                // structure কখনো পরিবর্তন হয় না (শুধু সাময়িক data attribute + <style>),
-                // প্রিন্ট শেষ হলেই (afterprint) দুটোই সরে যায়।
-                const _tabColInfo = typeof _currentTabExportColumnInfo === 'function' ? _currentTabExportColumnInfo() : null;
-                let _printColStyle = null;
-                const _printHideTables = [];
-                if (_tabColInfo) {
-                    const _prefs = getExportPreferences(_tabColInfo.exportType);
-                    const _defaultChecked = _tabColInfo.exportType === 'monthly' ? EXPORT_MONTHLY_DEFAULT_CHECKED : EXPORT_YEARLY_DEFAULT_CHECKED;
-                    const _checked = _prefs.exportColumns.length ? _prefs.exportColumns : _defaultChecked;
-                    const _hidden = _tabColInfo.allKeys.filter(k => !_checked.includes(k));
-                    if (_hidden.length) {
-                        const _mainEl = document.getElementById('main');
-                        const _rules = [];
-                        if (_mainEl) {
-                            _mainEl.querySelectorAll('table').forEach((table, tIdx) => {
-                                const headRow = table.querySelector('thead tr');
-                                if (!headRow) return;
-                                let anyHidden = false;
-                                const idRules = [];
-                                Array.from(headRow.children).forEach((th, idx) => {
-                                    const key = th.getAttribute('data-col-key');
-                                    if (key && _hidden.includes(key)) {
-                                        anyHidden = true;
-                                        idRules.push(`table[data-print-hide-id="pch-${tIdx}"] tr > *:nth-child(${idx + 1}) { display: none !important; }`);
-                                    }
-                                });
-                                if (anyHidden) {
-                                    table.setAttribute('data-print-hide-id', 'pch-' + tIdx);
-                                    _printHideTables.push(table);
-                                    _rules.push(...idRules);
-                                }
-                            });
-                        }
-                        if (_rules.length) {
-                            _printColStyle = document.createElement('style');
-                            _printColStyle.id = 'print-col-hide-style';
-                            _printColStyle.textContent = _rules.join('\n');
-                            document.head.appendChild(_printColStyle);
-                        }
-                    }
+                if (currentTab === 'members') {
+                    printMembersList();
+                    return;
                 }
-                const _cleanupPrintColStyle = () => {
-                    if (_printColStyle) { _printColStyle.remove();
-                        _printColStyle = null; }
-                    _printHideTables.forEach(t => t.removeAttribute('data-print-hide-id'));
-                    window.removeEventListener('afterprint', _cleanupPrintColStyle);
+                // স্ক্রিনে দৃশ্যমান কলামগুলো অপরিবর্তিত রেখে মাসিক/বার্ষিক প্রিন্টে landscape ব্যবহার।
+                const _tabColInfo = typeof _currentTabExportColumnInfo === 'function' ? _currentTabExportColumnInfo() : null;
+                const _printOrientationStyle = _tabColInfo ? document.createElement('style') : null;
+                if (_printOrientationStyle) {
+                    _printOrientationStyle.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+                    document.head.appendChild(_printOrientationStyle);
+                }
+                const _cleanupPrintOrientationStyle = () => {
+                    if (_printOrientationStyle) _printOrientationStyle.remove();
+                    window.removeEventListener('afterprint', _cleanupPrintOrientationStyle);
                 };
-                if (_printColStyle) window.addEventListener('afterprint', _cleanupPrintColStyle);
+                window.addEventListener('afterprint', _cleanupPrintOrientationStyle);
                 window.print();
             });
             const usersShortcutBtn = document.getElementById('btn-users-shortcut');
@@ -25332,7 +25864,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     `<span class="notice-count-badge" style="background:var(--maroon-600);color:#fff;">${reqCount}</span>`;
                 if (!badge) badge = (window.mfNewBadge ? window.mfNewBadge(key, 'notice-count-badge') : ''); if (key === 'chat' && chatCount > 0) badge =
                     `<span class="notice-count-badge" style="background:var(--emerald-500);color:#fff;">${chatCount}</span>`;
-                return `<button class="tab-btn ${key === currentTab ? 'active' : ''}" data-tab="${key}"><span>${CONFIG.TAB_ICONS[key]}</span> ${editableLabel('tabLabel:' + key, getTabLabel(key))} ${badge}${visibilityToggleHtml('tab:' + key)}</button>`;
+                return `<button class="tab-btn ${key === currentTab ? 'active' : ''}" data-tab="${key}">${tabIconHtml(key)} ${editableLabel('tabLabel:' + key, getTabLabel(key))} ${badge}${visibilityToggleHtml('tab:' + key)}</button>`;
             }).join('');
             el.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
                 currentTab = b.dataset.tab;
@@ -25527,7 +26059,11 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 }
                 // 🆕 প্রিন্ট করলে বর্তমান ফিল্টার/সার্চ/সাজানোর তথ্য পাতায় দেখানোর জন্য ব্যানার আপডেট
                 const pfb = document.getElementById('print-filter-banner');
-                if (pfb) pfb.textContent = `🔍 ফিল্টার: ${getActiveFilterDescription()} — প্রিন্ট: ${new Date().toLocaleString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+                if (pfb) {
+                    const filterCaption = getExportFilterCaption();
+                    const printTime = new Date().toLocaleString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    pfb.textContent = `${filterCaption ? `তালিকা: ${filterCaption}` : 'সম্পূর্ণ তালিকা'} — প্রিন্ট: ${printTime}`;
+                }
                 // হোম বাটন আপডেট
                 const fab = document.getElementById('fab-home');
                 if (fab) {
@@ -25574,15 +26110,18 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             });
         };
 
-        // 🆕 লগইন ফর্মের গোল আইকনে (☪) এডমিন-সেট করা লোগো ছবি (সেটিংস থেকে, Google Drive
-        // লিংকসহ) দেখানো হয় — এতদিন এটি সবসময় স্থির ☪ দেখাতো, সেটিংসের লোগো URL উপেক্ষা করে।
         const applyAuthGateLogo = () => {
-            const logoUrl = (state && state.settings && state.settings.logoUrl || '').trim();
-            const html = logoUrl
-                ? `<img src="${escapeHtml(toDirectImageUrl(logoUrl))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
-                : '☪';
+            const settings = state && state.settings || {};
             const mainLogo = document.querySelector('#auth-gate .auth-gate-box:not(#gate-status-box) .auth-gate-logo');
-            if (mainLogo) mainLogo.innerHTML = html;
+            if (!mainLogo) return;
+            const img = document.createElement('img');
+            img.alt = 'প্রতিষ্ঠানের লোগো';
+            img.src = LOCAL_BRAND_LOGO_SRC;
+            img.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;';
+            img.addEventListener('error', () => {
+                mainLogo.textContent = settings.logo || '☪';
+            }, { once: true });
+            mainLogo.replaceChildren(img);
         };
         window.applyAuthGateLogo = applyAuthGateLogo;
 
@@ -26109,7 +26648,8 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             where,
             arrayUnion,
             deleteField,
-            serverTimestamp
+            serverTimestamp,
+            runTransaction
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         // 🆕 [পুশ নোটিফিকেশন] Firebase Cloud Messaging — ব্রাউজার থেকে FCM টোকেন সংগ্রহ করতে
         import {
@@ -26872,50 +27412,121 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         }
         window.manualSyncNow = manualSyncNow;
 
+        function _mergeArrayById(baseArr, localArr, serverArr, isMonthly) {
+            const keyOf = (it) => {
+                if (!it || typeof it !== 'object') return '';
+                if (it.id != null && it.id !== '') return String(it.id);
+                if (isMonthly && it.memberId != null && it.month) return String(it.memberId) + '__' + String(it.month);
+                return '';
+            };
+            const eq = (a, b) => { try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
+            const baseMap = new Map(), localMap = new Map(), serverMap = new Map();
+            (Array.isArray(baseArr) ? baseArr : []).forEach(it => { const k = keyOf(it); if (k) baseMap.set(k, it); });
+            (Array.isArray(localArr) ? localArr : []).forEach(it => { const k = keyOf(it); if (k) localMap.set(k, it); });
+            (Array.isArray(serverArr) ? serverArr : []).forEach(it => { const k = keyOf(it); if (k) serverMap.set(k, it); });
+
+            const out = [];
+            const seen = new Set();
+            // ১) সার্ভারে থাকা আইটেমগুলো আগে মূল ক্রমে প্রসেস (concurrent insert/update/delete)
+            (Array.isArray(serverArr) ? serverArr : []).forEach(sItem => {
+                const k = keyOf(sItem);
+                if (!k) { out.push(sItem); return; }
+                seen.add(k);
+                const bItem = baseMap.get(k);
+                const lItem = localMap.get(k);
+                if (!lItem) {
+                    // লোকাল থেকে ডিলিট হলে বাদ যাবে; তবে সার্ভারের একেবারে নতুন আইটেম হলে রাখা হবে
+                    if (!bItem) out.push(sItem);
+                    return;
+                }
+                if (bItem && !eq(lItem, bItem)) {
+                    if (eq(sItem, bItem)) {
+                        out.push(lItem); // শুধু লোকালে বদলেছে
+                    } else {
+                        // Same-record conflict: field-level merge (সার্ভারের ওপর শুধু লোকালের বদলানো ফিল্ড বসানো)
+                        const merged = Object.assign({}, sItem);
+                        Object.keys(lItem).forEach(f => {
+                            if (!eq(lItem[f], bItem[f])) merged[f] = lItem[f];
+                        });
+                        out.push(merged);
+                    }
+                } else {
+                    out.push(sItem); // লোকালে বদলায়নি — সার্ভারের সর্বশেষ কপি রাখা
+                }
+            });
+            // ২) লোকালে নতুন যোগ করা আইটেম (যা সার্ভারে এখনো নেই)
+            (Array.isArray(localArr) ? localArr : []).forEach(lItem => {
+                const k = keyOf(lItem);
+                if (!k || seen.has(k)) return;
+                const bItem = baseMap.get(k);
+                if (!bItem) out.push(lItem); // Concurrent Insert
+            });
+            return out;
+        }
+
+        function _mergeActivityLogs(localLogs, serverLogs) {
+            const byId = new Map();
+            (Array.isArray(serverLogs) ? serverLogs : []).forEach(l => { if (l && l.id) byId.set(l.id, l); });
+            (Array.isArray(localLogs) ? localLogs : []).forEach(l => { if (l && l.id && !byId.has(l.id)) byId.set(l.id, l); });
+            const merged = Array.from(byId.values()).sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+            const cap = Math.max(500, (window.mfLogArch && typeof window.mfLogArch.hardCap === 'function') ? window.mfLogArch.hardCap() : 500);
+            return merged.slice(0, cap);
+        }
+
         export async function saveStateToCloud(stateData) {
+            let periodBlocked = false;
             try {
                 savingToCloud = true;
+                window.savingToCloud = true;
                 const docRef = doc(db, "app_data", "mahfil_data");
+                const ARRAY_KEYS = ['members', 'monthly', 'yearly', 'expenses', 'categories', 'notices', 'announcements'];
+                let finalPayload = null;
 
-                // 🆕 বাগ-ফিক্স (মূল কারণ — ডেটা হারানো): আগে পুরো stateData ব্লাইন্ডলি লেখা হতো,
-                // ফলে এই সেশনের মেমোরিতে stale থাকা অংশও (যেমন অন্য এডমিনের এইমাত্র করা মাসিক/
-                // ব্যয় আপডেট) ওভাররাইট হয়ে যেত। এখন লেখার ঠিক আগে সার্ভারের একদম লেটেস্ট কপি
-                // এনে, তার সাথে তুলনা করে শুধু সেই top-level অংশগুলোই (members/monthly/
-                // expenses/notices ইত্যাদি) পাঠানো হচ্ছে যেগুলো *এই সেশনে সত্যিই* বদলেছে
-                // (lastServerState-এর তুলনায়) — বাকি সব অংশ সার্ভারেরটাই (অর্থাৎ সবচেয়ে
-                // লেটেস্ট) অক্ষত থাকে। এতে দুই এডমিন একই সময়ে ভিন্ন ভিন্ন অংশ এডিট করলেও
-                // একজনের সেভ আরেকজনেরটা মুছে দেবে না।
-                // 🩹 [ধাপ ১৩ — ডেটা মিসিং-এর সম্ভাব্য মূল কারণ] চ্যাট-মেসেজ (state.chat) আলাদা কালেকশনে (chat_messages) থাকে;
-                // কিন্তু আগে যেকোনো সেভে এটাও মূল ডকুমেন্টে (app_data/mahfil_data — Firestore-এর ১ MB সীমা) লেখা হতো, ফলে ডকুমেন্ট
-                // ফুলে সীমা ছাড়ালে সব সেভ ব্যর্থ হতো এবং নতুন সদস্য/অনুদান ক্লাউডে পৌঁছাত না। এখন চ্যাট মূল ডকুমেন্টে লেখা হয় না।
-                let payload = Object.assign({}, stateData);
-                delete payload.chat;
-                try {
-                    const fresh = await getDoc(docRef);
+                await runTransaction(db, async (tx) => {
+                    const fresh = await tx.get(docRef);
+                    let payload = Object.assign({}, stateData);
+                    delete payload.chat;
+
                     if (fresh.exists()) {
                         const serverNow = fresh.data();
-                        const changedKeys = Object.keys(stateData).filter(k => {
-                            if (k === 'chat') return false; // চ্যাট মূল ডকুমেন্টে যাবে না
-                            if (!lastServerState) return true; // প্রথম সেভ — তুলনার কিছু নেই, পুরোটাই পাঠাও
-                            try { return JSON.stringify(stateData[k]) !== JSON.stringify(lastServerState[k]); }
-                            catch (e) { return true; }
-                        });
-                        payload = Object.assign({}, serverNow);
-                        changedKeys.forEach(k => { payload[k] = stateData[k]; });
-                        // 🆕 এই মুহূর্তে যা পাঠানো হচ্ছে সেটাই এখন সার্ভার-সত্য — লোকাল state-ও
-                        // তার সাথে মিলিয়ে নেওয়া হচ্ছে (অন্য এডমিনের অপরিবর্তিত-অংশের নতুন
-                        // ডেটাও যেন এই স্ক্রিনে প্রতিফলিত হয়)
-                        Object.keys(payload).forEach(k => { if (k === 'chat') return; window.state[k] = payload[k]; });
-                        if (typeof window.renderMain === 'function') window.renderMain();
-                        if (typeof window.renderTabs === 'function') window.renderTabs();
+                        if (!lastServerState) {
+                            payload = Object.assign({}, serverNow, payload);
+                        } else {
+                            payload = Object.assign({}, serverNow);
+                            Object.keys(stateData).forEach(k => {
+                                if (k === 'chat') return;
+                                if (ARRAY_KEYS.includes(k)) {
+                                    payload[k] = _mergeArrayById(lastServerState[k], stateData[k], serverNow[k], k === 'monthly');
+                                } else if (k === 'activityLog') {
+                                    payload.activityLog = _mergeActivityLogs(stateData.activityLog, serverNow.activityLog);
+                                } else if (k === 'settings' && stateData.settings && serverNow.settings) {
+                                    const sOut = Object.assign({}, serverNow.settings);
+                                    const bSet = lastServerState.settings || {};
+                                    Object.keys(stateData.settings).forEach(sk => {
+                                        try {
+                                            if (JSON.stringify(stateData.settings[sk]) !== JSON.stringify(bSet[sk])) {
+                                                sOut[sk] = stateData.settings[sk];
+                                            }
+                                        } catch (e) { sOut[sk] = stateData.settings[sk]; }
+                                    });
+                                    payload.settings = sOut;
+                                } else {
+                                    try {
+                                        if (JSON.stringify(stateData[k]) !== JSON.stringify(lastServerState[k])) {
+                                            payload[k] = stateData[k];
+                                        }
+                                    } catch (e) { payload[k] = stateData[k]; }
+                                }
+                            });
+                        }
                     }
-                } catch (e) { console.warn('Pre-save fresh fetch failed, falling back to full write', e); }
 
-                {   // 🔒 [v16.5.19 ধাপ ৬] পিরিয়ড-লক গার্ড — লক-করা মাসের এন্ট্রি বদল/যোগ/মোছা আটকায় (প্রতিটি মিউটেশন-পথ এই এক জায়গা দিয়ে)
+                    // 🔒 [v16.5.19 ধাপ ৬] পিরিয়ড-লক গার্ড — লক-করা মাসের এন্ট্রি বদল/যোগ/মোছা আটকায়
                     const _L = window.mfPeriod && window.mfPeriod.current();
                     if (_L) {
                         const _r = window.mfPeriod.check({ monthly: payload.monthly, yearly: payload.yearly, expenses: payload.expenses }, _L);
                         if (!_r.ok) {
+                            periodBlocked = true;
                             const _bad = {}; _r.violations.forEach(v => { _bad[v.field] = 1; });
                             Object.keys(_bad).forEach(f => { if (lastServerState && Array.isArray(lastServerState[f])) window.state[f] = deepClone(lastServerState[f]); });
                             try { localStorage.setItem(window.CONFIG.STORAGE_KEY, JSON.stringify(window.state)); } catch (e) { }
@@ -26924,29 +27535,35 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                             const _err = new Error(window.mfPeriod.message(_r)); _err.mfPeriod = true; throw _err;
                         }
                     }
+
+                    finalPayload = payload;
+                    tx.set(docRef, payload, { merge: true });
+                });
+
+                if (finalPayload) {
+                    Object.keys(finalPayload).forEach(k => { if (k === 'chat') return; window.state[k] = finalPayload[k]; });
+                    try { window.mfAudit.diffEvents(lastServerState, finalPayload); } catch (e) { }
+                    try { localStorage.removeItem('mahfil_last_cloud_save_error'); } catch (e) {}
+                    lastServerState = deepClone(finalPayload);
+                    localStorage.setItem(window.CONFIG.STORAGE_KEY, JSON.stringify(window.state));
+                    if (typeof window.renderMain === 'function') window.renderMain();
+                    if (typeof window.renderTabs === 'function') window.renderTabs();
                 }
-                await setDoc(docRef, payload, { merge: true });
-                try { window.mfAudit.diffEvents(lastServerState, payload); } catch (e) { }   // [v16.5.19] অডিট: তৈরি/সম্পাদনা/মোছা (শুধু আইডি, ফিল্ড-নাম, টাকার অঙ্ক)
-                try { localStorage.removeItem('mahfil_last_cloud_save_error'); } catch (e) {}
-                // 🆕 বাগ-ফিক্স (মূল কারণ): আগে lastServerState = payload; সরাসরি রেফারেন্স
-                // অ্যাসাইন করা হতো, আর payload-এর পরিবর্তিত key-গুলো stateData (= window.state)-এর
-                // সাথে একই অবজেক্ট শেয়ার করত। ফলে পরের যেকোনো in-place এডিট (member.name বদলানো,
-                // নতুন member push করা ইত্যাদি) lastServerState-কেও নিঃশব্দে বদলে দিত, এবং পরের সেভে
-                // diff-চেক সবসময় "কোনো পরিবর্তন নেই" দেখাতো — তাই সেই এডিট/নতুন-এন্ট্রি আর কখনো
-                // Firestore-এ যেত না, ইউজার প্যানেলে দেখাও যেত না। এখন deepClone() দিয়ে সম্পূর্ণ
-                // স্বাধীন কপি রাখা হচ্ছে, তাই ভবিষ্যতের প্রতিটা এডিট সঠিকভাবে ধরা পড়বে ও সাথে সাথে
-                // (রিয়েল-টাইমে) ইউজার প্যানেলে পৌঁছাবে।
-                lastServerState = deepClone(payload);
-                localStorage.setItem(window.CONFIG.STORAGE_KEY, JSON.stringify(window.state));
-                // echo-সাপ্রেশনের দায়িত্ব এখন onSnapshot-এর hasPendingWrites মেটাডেটা-চেক
-                // সামলাচ্ছে, তাই flag সাথে সাথেই রিসেট হচ্ছে — সেভ চলাকালীন করা এডিটও পরবর্তী
-                // saveState() কলে cloud-এ পৌঁছাবে, নিঃশব্দে হারাবে না।
+            } catch (err) {
+                if (err && err.mfPeriod) periodBlocked = true;
+                try { localStorage.setItem('mahfil_last_cloud_save_error', JSON.stringify({ time: new Date().toISOString(), message: String((err && err.message) || err) })); } catch (e) {}
+                console.error("Cloud save error:", err);
+                throw err;
+            } finally {
                 savingToCloud = false;
                 window.savingToCloud = false;
-            } catch (err) { savingToCloud = false;
-                window.savingToCloud = false;
-                try { localStorage.setItem('mahfil_last_cloud_save_error', JSON.stringify({ time: new Date().toISOString(), message: String((err && err.message) || err) })); } catch (e) {}
-                console.error("Cloud save error:", err); throw err; }
+                if (window._mfSaveQueued && !periodBlocked) {
+                    window._mfSaveQueued = false;
+                    setTimeout(() => { if (typeof window.saveState === 'function') window.saveState(); }, 50);
+                } else {
+                    window._mfSaveQueued = false;
+                }
+            }
         }
 
         window.currentUser = currentUser;
@@ -26963,17 +27580,17 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         console.log("☁️ Firebase Auth & Sync initialized.");
     </script>
 <script>
-/* 🆕 [টেবিল ইঞ্জিন] সব টেবিলে (সব প্যানেলে) একই নিয়ম —
+/* 🆕 [টেবিল ইঞ্জিন] প্রতিটি টেবিলের নিজস্ব টুলবার ও স্বাধীন সেটিং —
    ১) কলামের প্রস্থ: এডমিনের সেট করা প্রস্থ (সংখ্যা/ড্র্যাগ) যেসব টেবিলে আছে, সেগুলো হুবহু ওই প্রস্থে বসে
       (table-layout:fixed), লেখা বড় হলে অটো wrap হয়।
    ২) প্রতিটা টেবিলের ঠিক উপরে ছোট টুলবার: A− / ১০০% / A+ (লেখার সাইজ) আর ↩ Wrap বাটন
       (অটো → সব টেবিল wrap → বন্ধ, ট্যাপে ঘুরে ঘুরে)। কোনো টেবিলের রেন্ডার-কোডে হাত না দিয়ে, DOM-এ নতুন টেবিল
       আসামাত্র এই ইঞ্জিন নিজে বসিয়ে নেয়, তাই নতুন/পুরনো সব টেবিলেই পাওয়া যায়।
-   পছন্দ সেভ: localStorage (সাথে সাথে) + adminUserPrefs/{uid}/prefs/tableFont (ক্লাউড, লগইনে ফিরে আসে)। */
+   প্রতিটি টেবিলের পছন্দ আলাদাভাবে localStorage-এ সেভ হয়; অন্য টেবিলের স্টাইল বদলায় না। */
 (function () {
     if (window.__colLayoutEngine2) return;
     window.__colLayoutEngine2 = true;
-    var CFG = { root: 'adminUserPrefs', base: [15,13,12] };
+    var CFG = { base: [15,13,12] };
     var FIT = false; // ইউজার/পার্সোনাল: এডমিনের প্রস্থের অনুপাত ঠিক রেখে কন্টেইনারের প্রস্থে ফিট করা; এডমিন: হুবহু px
     var STEPS = [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.6];
     var MODES = ['auto', 'all', 'off'];
@@ -26983,21 +27600,29 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         all: 'সব — সব টেবিলের সব লেখা কলামে ভেঙে পরের লাইনে নামবে (মোবাইলের জন্য সেরা)। ট্যাপ করলে "বন্ধ"',
         off: 'বন্ধ — সব লেখা এক লাইনে, বেশি হলে "…"। ট্যাপ করলে "অটো"'
     };
-    var scale = 1, wrapMode = 'auto', density = 'normal', zebra = false;
+    var escapeTitleAttribute = function (value) {
+        return String(value).replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+    };
+    var DEFAULT_TABLE_PREFS = { scale: 1, wrapMode: 'auto', density: 'normal', zebra: false };
+    var tablePrefs = new WeakMap();
+    var tableKeys = new WeakMap();
+    var tablePrefsPrefix = 'tblPrefs:table:';
+    var uid = function () { return (window.currentUser && window.currentUser.uid) || 'guest'; };
+    var storageKey = function (tb) { return tablePrefsPrefix + uid() + ':' + tableKey(tb); };
+    var prefsUserId = uid();
     var DENS = ['compact', 'normal', 'comfy'], DENS_LABEL = { compact: '▤ ঘনত্ব: কম জায়গা', normal: '▤ ঘনত্ব: স্বাভাবিক', comfy: '▤ ঘনত্ব: প্রশস্ত' };
-    var html = document.documentElement;
-
     /* ---------- CSS ---------- */
     var css = '' +
         'html{--tbl-base-fs:' + CFG.base[0] + 'px}' +
         '@media (max-width:820px){html{--tbl-base-fs:' + CFG.base[1] + 'px}}' +
         '@media (max-width:480px){html{--tbl-base-fs:' + CFG.base[2] + 'px}}' +
         '@media screen{' +
-        'html.tbl-font-custom table:not(.no-tbl-font){font-size:calc(var(--tbl-base-fs)*var(--tbl-font-scale,1)) !important}' +
-        'html.tbl-font-custom table:not(.no-tbl-font) th,html.tbl-font-custom table:not(.no-tbl-font) td{font-size:inherit !important}' +
-        'html.tbl-font-custom table.yearly-matrix-table th,html.tbl-font-custom table.yearly-matrix-table td{font-size:calc(11.5px*var(--tbl-font-scale,1)) !important}' +
-        'html.tbl-wrap-all table:not(.no-tbl-font) th,html.tbl-wrap-all table:not(.no-tbl-font) td{white-space:normal !important;overflow-wrap:anywhere;word-break:break-word}' +
-        'html.tbl-wrap-all table:not(.cols-fixed):not(.no-tbl-font){min-width:0 !important}' +
+        'table[data-mf-tbl-font-custom="1"]:not(.no-tbl-font)>thead>tr>th,table[data-mf-tbl-font-custom="1"]:not(.no-tbl-font)>tbody>tr>td{font-size:calc(var(--tbl-base-fs)*var(--mf-tbl-font-scale,1)) !important}' +
+        'table.yearly-matrix-table[data-mf-tbl-font-custom="1"]>thead>tr>th,table.yearly-matrix-table[data-mf-tbl-font-custom="1"]>tbody>tr>td{font-size:calc(11.5px*var(--mf-tbl-font-scale,1)) !important}' +
+        'table[data-mf-tbl-wrap="all"]:not(.no-tbl-font)>thead>tr>th,table[data-mf-tbl-wrap="all"]:not(.no-tbl-font)>tbody>tr>td{white-space:normal !important;overflow-wrap:anywhere;word-break:break-word}' +
+        'table[data-mf-tbl-wrap="all"]:not(.cols-fixed):not(.no-tbl-font){min-width:0 !important}' +
         '}' +
         '.act-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:5px}' +
         '.act-row>.btn,.act-row>button{margin:0 !important;flex:0 0 auto}' +
@@ -27006,15 +27631,15 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         '.tbl-tools button:active{transform:scale(.94)}' +
         '.tbl-tools .tbl-pct{min-width:50px;font-weight:600}' +
         '.tbl-tools .tbl-wrap-btn{font-weight:600}' +
-        'html.tbl-wrap-all .tbl-tools .tbl-wrap-btn{background:var(--emerald-800,#1c4a41);color:var(--gold-100,#f5e9c8);border-color:transparent}' +
-        'html.tbl-nowrap .tbl-tools .tbl-wrap-btn{opacity:.75}' +
+        '.tbl-tools .tbl-wrap-btn[data-state="all"]{background:var(--emerald-800,#1c4a41);color:var(--gold-100,#f5e9c8);border-color:transparent}' +
+        '.tbl-tools .tbl-wrap-btn[data-state="off"]{opacity:.75}' +
         '@media screen{' +
-        'html.tbl-dens-compact table:not(.no-tbl-font) th,html.tbl-dens-compact table:not(.no-tbl-font) td{padding-top:3px !important;padding-bottom:3px !important;line-height:1.3 !important}' +
-        'html.tbl-dens-comfy table:not(.no-tbl-font) th,html.tbl-dens-comfy table:not(.no-tbl-font) td{padding-top:14px !important;padding-bottom:14px !important;line-height:1.6 !important}' +
-        'html.tbl-zebra table:not(.no-tbl-font) tbody tr:nth-child(even) td{background-image:linear-gradient(rgba(28,74,65,.055),rgba(28,74,65,.055))}' +
+        'table[data-mf-tbl-density="compact"]:not(.no-tbl-font)>thead>tr>th,table[data-mf-tbl-density="compact"]:not(.no-tbl-font)>tbody>tr>td{padding-top:3px !important;padding-bottom:3px !important;line-height:1.3 !important}' +
+        'table[data-mf-tbl-density="comfy"]:not(.no-tbl-font)>thead>tr>th,table[data-mf-tbl-density="comfy"]:not(.no-tbl-font)>tbody>tr>td{padding-top:14px !important;padding-bottom:14px !important;line-height:1.6 !important}' +
+        'table[data-mf-tbl-zebra="1"]:not(.no-tbl-font)>tbody>tr:nth-child(even)>td{background-image:linear-gradient(rgba(28,74,65,.055),rgba(28,74,65,.055))}' +
         '}' +
         '.tbl-tools .tbl-dens-btn,.tbl-tools .tbl-zebra-btn{font-weight:600}' +
-        'html.tbl-zebra .tbl-tools .tbl-zebra-btn{background:var(--emerald-800,#1c4a41);color:var(--gold-100,#f5e9c8);border-color:transparent}' +
+        '.tbl-tools .tbl-zebra-btn[data-state="on"]{background:var(--emerald-800,#1c4a41);color:var(--gold-100,#f5e9c8);border-color:transparent}' +
         '@media print{.tbl-tools{display:none !important}}';
     var st = document.createElement('style');
     st.id = 'tbl-engine-style';
@@ -27026,90 +27651,112 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         s = Number(s) || 1;
         return STEPS.reduce(function (b, x) { return Math.abs(x - s) < Math.abs(b - s) ? x : b; }, 1);
     };
-    var apply = function () {
-        html.style.setProperty('--tbl-font-scale', String(scale));
-        html.classList.toggle('tbl-font-custom', scale !== 1);
-        html.classList.toggle('tbl-wrap-all', wrapMode === 'all');
-        html.classList.toggle('tbl-nowrap', wrapMode === 'off');
-        html.classList.toggle('tbl-dens-compact', density === 'compact');
-        html.classList.toggle('tbl-dens-comfy', density === 'comfy');
-        html.classList.toggle('tbl-zebra', zebra);
-        document.querySelectorAll('.tbl-dens-btn').forEach(function (b) { b.textContent = DENS_LABEL[density]; });
-        document.querySelectorAll('.tbl-zebra-btn').forEach(function (b) { b.textContent = zebra ? '▥ ডোরাকাটা: চালু' : '▥ ডোরাকাটা: বন্ধ'; });
-        document.querySelectorAll('.tbl-pct').forEach(function (b) { b.textContent = Math.round(scale * 100) + '%'; });
-        document.querySelectorAll('.tbl-wrap-btn').forEach(function (b) { b.textContent = MODE_LABEL[wrapMode]; b.title = MODE_TITLE[wrapMode]; });
-    };
-    var uid = function () { return (window.currentUser && window.currentUser.uid) || ''; };
-    var save = function () {
-        var o = { scale: scale, wrapMode: wrapMode, density: density, zebra: zebra };
-        try {
-            localStorage.setItem('tblPrefs:last', JSON.stringify(o));
-            if (uid()) localStorage.setItem('tblPrefs:' + uid(), JSON.stringify(o));
-        } catch (e) {}
-        if (uid() && window._firestore && window._firestoreDb) {
+    var tableBaseKey = function (tb) {
+        var explicit = tb.getAttribute('data-tbl-key') || tb.getAttribute('data-mf-tid');
+        if (explicit) return 'explicit:' + explicit;
+        if (window.mfTblKit && typeof window.mfTblKit.keyOf === 'function') {
             try {
-                window._firestore.setDoc(window._firestore.doc(window._firestoreDb, CFG.root, uid(), 'prefs', 'tableFont'),
-                    { scale: scale, wrapMode: wrapMode, density: density, zebra: zebra, updatedAt: new Date().toISOString() })
-                    .catch(function (err) { console.error('[টেবিল-টুলবার] cloud সেভ ব্যর্থ:', err); });
-            } catch (e) { console.error('[টেবিল-টুলবার]', e); }
+                var kitKey = window.mfTblKit.keyOf(tb);
+                if (kitKey) return 'kit:' + kitKey;
+            } catch (e) { console.warn('[টেবিল-টুলবার] টেবিলের পরিচয় নির্ধারণ করা যায়নি:', e); }
         }
+        var root = tb.closest('[id]'), rootId = root ? root.id : 'document';
+        var heads = tb.tHead && tb.tHead.rows[0] ? Array.prototype.map.call(tb.tHead.rows[0].cells, function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); }).join('|') : '';
+        return rootId + ':' + heads;
     };
-    var setFromObj = function (o) {
-        if (!o) return;
-        if (o.scale) scale = nearest(o.scale);
-        if (o.density && DENS.indexOf(o.density) >= 0) density = o.density;
-        if (typeof o.zebra === 'boolean') zebra = o.zebra;
-        if (o.wrapMode && MODES.indexOf(o.wrapMode) >= 0) wrapMode = o.wrapMode;
-        else if (typeof o.wrap === 'boolean') wrapMode = o.wrap ? 'auto' : 'off'; // আগের ভার্সনে সেভ করা মান
+    var tableKey = function (tb) {
+        if (tableKeys.has(tb)) return tableKeys.get(tb);
+        var base = tableBaseKey(tb), ordinal = 0;
+        Array.prototype.forEach.call(document.querySelectorAll('table'), function (other) {
+            if (other === tb) return;
+            if (other.compareDocumentPosition(tb) & Node.DOCUMENT_POSITION_FOLLOWING) {
+                if (tableBaseKey(other) === base) ordinal++;
+            }
+        });
+        var key = base + ':n' + ordinal;
+        tableKeys.set(tb, key);
+        return key;
     };
-    try { setFromObj(JSON.parse(localStorage.getItem('tblPrefs:last') || 'null')); } catch (e) {}
-    // আগের ভার্সনের (শুধু এডমিনে ছিল) সেভ করা মান থাকলে সেটাও নেওয়া
-    try {
-        if (!localStorage.getItem('tblPrefs:last')) {
-            var oldS = localStorage.getItem('tblFontScale:last'), oldW = localStorage.getItem('tblWrap:last');
-            if (oldS) scale = nearest(oldS);
-            if (oldW === '0') wrapMode = 'off';
-        }
-    } catch (e) {}
-    apply();
-
-    var loadedUid = '';
-    var loadCloud = function () {
-        var u = uid();
-        if (!u || loadedUid === u || !window._firestore || !window._firestoreDb) return;
-        loadedUid = u;
+    var normalizePrefs = function (value) {
+        var p = Object.assign({}, DEFAULT_TABLE_PREFS, value || {});
+        p.scale = nearest(p.scale);
+        if (MODES.indexOf(p.wrapMode) < 0) p.wrapMode = 'auto';
+        if (DENS.indexOf(p.density) < 0) p.density = 'normal';
+        p.zebra = !!p.zebra;
+        return p;
+    };
+    var getPrefs = function (tb) {
+        if (prefsUserId !== uid()) { tablePrefs = new WeakMap(); prefsUserId = uid(); }
+        if (tablePrefs.has(tb)) return tablePrefs.get(tb);
+        var prefs = DEFAULT_TABLE_PREFS;
         try {
-            window._firestore.getDoc(window._firestore.doc(window._firestoreDb, CFG.root, u, 'prefs', 'tableFont'))
-                .then(function (snap) {
-                    if (snap && snap.exists && snap.exists()) { setFromObj(snap.data()); apply(); try { localStorage.setItem('tblPrefs:last', JSON.stringify({ scale: scale, wrapMode: wrapMode, density: density, zebra: zebra })); } catch (e) {} }
-                }).catch(function (err) { console.error('[টেবিল-টুলবার] cloud থেকে লোড ব্যর্থ:', err); });
-        } catch (e) { console.error('[টেবিল-টুলবার]', e); }
+            prefs = normalizePrefs(JSON.parse(localStorage.getItem(storageKey(tb)) || 'null'));
+        } catch (e) { prefs = Object.assign({}, DEFAULT_TABLE_PREFS); }
+        tablePrefs.set(tb, prefs);
+        return prefs;
     };
-    window.loadTableFontPref = function () { loadedUid = ''; loadCloud(); };
+    var savePrefs = function (tb, prefs) {
+        tablePrefs.set(tb, prefs);
+        try { localStorage.setItem(storageKey(tb), JSON.stringify(prefs)); }
+        catch (e) { console.error('[টেবিল-টুলবার] টেবিলের পছন্দ সংরক্ষণ ব্যর্থ:', e); }
+    };
+    var applyTable = function (tb) {
+        var p = getPrefs(tb), host = tb.closest('.table-wrap, .mf-tbox') || tb, bar = host.previousElementSibling;
+        tb.style.setProperty('--mf-tbl-font-scale', String(p.scale));
+        if (p.scale === 1) tb.removeAttribute('data-mf-tbl-font-custom');
+        else tb.setAttribute('data-mf-tbl-font-custom', '1');
+        if (p.wrapMode === 'auto') tb.removeAttribute('data-mf-tbl-wrap');
+        else tb.setAttribute('data-mf-tbl-wrap', p.wrapMode);
+        if (p.density === 'normal') tb.removeAttribute('data-mf-tbl-density');
+        else tb.setAttribute('data-mf-tbl-density', p.density);
+        if (p.zebra) tb.setAttribute('data-mf-tbl-zebra', '1');
+        else tb.removeAttribute('data-mf-tbl-zebra');
+        if (bar && bar.classList.contains('tbl-tools')) {
+            var pct = bar.querySelector('.tbl-pct'), wrap = bar.querySelector('.tbl-wrap-btn');
+            var dens = bar.querySelector('.tbl-dens-btn'), zebraBtn = bar.querySelector('.tbl-zebra-btn');
+            if (pct) pct.textContent = Math.round(p.scale * 100) + '%';
+            if (wrap) { wrap.textContent = MODE_LABEL[p.wrapMode]; wrap.title = MODE_TITLE[p.wrapMode]; wrap.dataset.state = p.wrapMode; }
+            if (dens) { dens.textContent = DENS_LABEL[p.density]; dens.dataset.state = p.density; }
+            if (zebraBtn) { zebraBtn.textContent = p.zebra ? '▥ ডোরাকাটা: চালু' : '▥ ডোরাকাটা: বন্ধ'; zebraBtn.dataset.state = p.zebra ? 'on' : 'off'; }
+        }
+    };
+    var tableForButton = function (button) {
+        var bar = button.closest('.tbl-tools'), host = bar && bar.nextElementSibling;
+        if (!host) return null;
+        return host.matches('table') ? host : host.querySelector('table');
+    };
+    window.loadTableFontPref = function () {
+        document.querySelectorAll('.tbl-tools').forEach(function (bar) {
+            var next = bar.nextElementSibling, tb = next && (next.matches('table') ? next : next.querySelector('table'));
+            if (tb) applyTable(tb);
+        });
+    };
 
     document.addEventListener('click', function (e) {
         var t = e.target;
         if (!t || !t.closest) return;
-        var db_ = t.closest('[data-tbl-dens]');
-        if (db_) { e.preventDefault(); density = DENS[(DENS.indexOf(density) + 1) % DENS.length]; apply(); save(); return; }
-        var zb_ = t.closest('[data-tbl-zebra]');
-        if (zb_) { e.preventDefault(); zebra = !zebra; apply(); save(); return; }
-        var wb = t.closest('[data-tbl-wrap]');
-        if (wb) {
-            e.preventDefault();
-            wrapMode = MODES[(MODES.indexOf(wrapMode) + 1) % MODES.length];
-            apply(); save(); return;
-        }
-        var b = t.closest('[data-tbl-font]');
+        var b = t.closest('[data-tbl-font],[data-tbl-wrap],[data-tbl-dens],[data-tbl-zebra]');
         if (!b) return;
+        var tb = tableForButton(b);
+        if (!tb) return;
         e.preventDefault();
-        var dir = b.getAttribute('data-tbl-font');
-        if (dir === '0') scale = 1;
-        else {
-            var idx = STEPS.indexOf(scale);
-            scale = STEPS[Math.max(0, Math.min(STEPS.length - 1, idx + (dir === '1' ? 1 : -1)))];
+        var p = Object.assign({}, getPrefs(tb));
+        if (b.hasAttribute('data-tbl-dens')) {
+            p.density = DENS[(DENS.indexOf(p.density) + 1) % DENS.length];
+        } else if (b.hasAttribute('data-tbl-zebra')) {
+            p.zebra = !p.zebra;
+        } else if (b.hasAttribute('data-tbl-wrap')) {
+            p.wrapMode = MODES[(MODES.indexOf(p.wrapMode) + 1) % MODES.length];
+        } else {
+            var dir = b.getAttribute('data-tbl-font');
+            if (dir === '0') p.scale = 1;
+            else {
+                var idx = STEPS.indexOf(p.scale);
+                p.scale = STEPS[Math.max(0, Math.min(STEPS.length - 1, idx + (dir === '1' ? 1 : -1)))];
+            }
         }
-        apply(); save();
+        savePrefs(tb, p);
+        applyTable(tb);
     });
 
     /* ---------- কলাম-প্রস্থ জমানো (table-layout:fixed) ---------- */
@@ -27212,15 +27859,17 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
     };
 
     /* ---------- প্রতিটা টেবিলের উপরে টুলবার বসানো ---------- */
-    var barHtml = function () {
+    var barHtml = function (tb) {
+        var p = getPrefs(tb);
         return '<button type="button" data-tbl-font="-1" title="লেখা ছোট করুন">A−</button>' +
-            '<button type="button" class="tbl-pct" data-tbl-font="0" title="ডিফল্ট সাইজে (১০০%) ফিরুন">' + Math.round(scale * 100) + '%</button>' +
+            '<button type="button" class="tbl-pct" data-tbl-font="0" title="ডিফল্ট সাইজে (১০০%) ফিরুন">' + Math.round(p.scale * 100) + '%</button>' +
             '<button type="button" data-tbl-font="1" title="লেখা বড় করুন">A+</button>' +
-            '<button type="button" class="tbl-wrap-btn" data-tbl-wrap="1" title="' + MODE_TITLE[wrapMode] + '">' + MODE_LABEL[wrapMode] + '</button>' + densHtml();
+            '<button type="button" class="tbl-wrap-btn" data-tbl-wrap="1" data-state="' + p.wrapMode + '" title="' + escapeTitleAttribute(MODE_TITLE[p.wrapMode]) + '">' + MODE_LABEL[p.wrapMode] + '</button>' + densHtml(p);
     };
-    var densHtml = function () {
-        return '<button type="button" class="tbl-dens-btn" data-tbl-dens="1" title="সারির উচ্চতা: কম জায়গা → স্বাভাবিক → প্রশস্ত (ট্যাপে ঘুরবে)">' + DENS_LABEL[density] + '</button>' +
-            '<button type="button" class="tbl-zebra-btn" data-tbl-zebra="1" title="একটা-পর-একটা সারিতে হালকা রং — পড়তে সুবিধা">' + (zebra ? '▥ ডোরাকাটা: চালু' : '▥ ডোরাকাটা: বন্ধ') + '</button>';
+    var densHtml = function (p) {
+        p = normalizePrefs(p);
+        return '<button type="button" class="tbl-dens-btn" data-tbl-dens="1" data-state="' + p.density + '" title="সারির উচ্চতা: কম জায়গা → স্বাভাবিক → প্রশস্ত (ট্যাপে ঘুরবে)">' + DENS_LABEL[p.density] + '</button>' +
+            '<button type="button" class="tbl-zebra-btn" data-tbl-zebra="1" data-state="' + (p.zebra ? 'on' : 'off') + '" title="একটা-পর-একটা সারিতে হালকা রং — পড়তে সুবিধা">' + (p.zebra ? '▥ ডোরাকাটা: চালু' : '▥ ডোরাকাটা: বন্ধ') + '</button>';
     };
     var injectBars = function (tb) {
         if (!tb.tHead || tb.classList.contains('no-tbl-font')) return;
@@ -27236,13 +27885,21 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         if (cs.display === 'grid' || cs.display === 'inline-grid' || ((cs.display === 'flex' || cs.display === 'inline-flex') && cs.flexDirection.indexOf('row') === 0)) return;
         var bar = document.createElement('div');
         bar.className = 'tbl-tools no-print';
-        bar.innerHTML = barHtml();
+        bar.innerHTML = barHtml(tb);
         parent.insertBefore(bar, host);
+        applyTable(tb);
     };
 
     var scan = function () {
-        loadCloud();
-        document.querySelectorAll('.tbl-tools:not([data-dens-done])').forEach(function (bar) { bar.setAttribute('data-dens-done', '1'); if (!bar.querySelector('.tbl-dens-btn')) bar.insertAdjacentHTML('beforeend', densHtml()); });
+        document.querySelectorAll('.tbl-tools').forEach(function (bar) {
+            var host = bar.nextElementSibling, tb = host && (host.matches('table') ? host : host.querySelector('table'));
+            if (!tb) return;
+            if (!bar.hasAttribute('data-mf-table-prefs-ready')) {
+                bar.setAttribute('data-mf-table-prefs-ready', '1');
+                if (!bar.querySelector('.tbl-dens-btn')) bar.insertAdjacentHTML('beforeend', densHtml(getPrefs(tb)));
+            }
+            applyTable(tb);
+        });
         var tbs = document.querySelectorAll('table');
         for (var i = 0; i < tbs.length; i++) {
             var tb = tbs[i];
@@ -30880,8 +31537,8 @@ function topIcons(){aiToggle();
  var bar=document.querySelector('.topbar-actions'),add=document.getElementById('mbn-add'),se=document.getElementById('mbn-search');
  if(!bar||!add||!se||document.getElementById('mf-top-add'))return;
  var tg=document.getElementById('mobile-nav-toggle');
- [['mf-top-search','সার্চ','🔍',se],['mf-top-add','নতুন যোগ করুন','➕',add]].forEach(function(d){
-  var b=document.createElement('button');b.id=d[0];b.className='mf-top-ic no-print';b.type='button';b.setAttribute('aria-label',d[1]);b.textContent=d[2];
+ [['mf-top-search','সার্চ','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',se],['mf-top-add','নতুন যোগ করুন','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',add]].forEach(function(d){
+  var b=document.createElement('button');b.id=d[0];b.className='mf-top-ic no-print';b.type='button';b.setAttribute('aria-label',d[1]);b.innerHTML=d[2];
   b.addEventListener('click',function(){d[3].click()});
   bar.insertBefore(b,tg||bar.firstChild);push(b);
  });
