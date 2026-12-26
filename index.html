@@ -1202,11 +1202,6 @@
         }
 
         /* ===== মোডাল ===== */
-        html.mf-scroll-lock,
-        body.mf-scroll-lock {
-            overflow: hidden !important;
-            overscroll-behavior: none !important;
-        }
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -1218,8 +1213,6 @@
             z-index: 50;
             padding: 20px;
             animation: fadeIn .2s ease;
-            overscroll-behavior: contain;
-            touch-action: none;
         }
         .modal {
             background: var(--paper-raised);
@@ -1229,9 +1222,6 @@
             max-width: 500px;
             max-height: 88vh;
             overflow-y: auto;
-            overscroll-behavior: contain;
-            -webkit-overflow-scrolling: touch;
-            touch-action: pan-y;
             box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
             animation: slideUp .25s ease;
         }
@@ -1578,11 +1568,6 @@
         .pill.muted {
             background: #eee;
             color: #777;
-        }
-        .mf-notif-highlight {
-            outline: 3px solid #d97706 !important;
-            background: rgba(251, 191, 36, .28) !important;
-            transition: background .6s ease;
         }
         .hidden-col {
             display: none !important;
@@ -5224,6 +5209,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 hiddenFields: { joinDate: true, memberImage: true, idNumber: true },
                 adminEmail: '',
                 homeLabel: 'হোম (সারসংক্ষেপ)',
+                groupChatName: 'সবার গ্রুপ',
                 versionText: 'v16.4.0',
                 animationsEnabled: true, // 🆕 [ধাপ ১২] গ্লোবাল অ্যানিমেশন সুইচ (ডিফল্ট চালু)
                 footerText: 'তৈরি: {name} — সকল তথ্য এই ব্রাউজারে নিরাপদে সংরক্ষিত থাকে।',
@@ -5297,6 +5283,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     // ডিফল্টের সাথে সামঞ্জস্যপূর্ণ (এডমিন চাইলে Edit Mode-এ Show চেপে আবার দেখাতে পারবেন)
                     hiddenElements: { notify: true },
                     homeLabel: 'হোম (সারসংক্ষেপ)',
+                groupChatName: 'সবার গ্রুপ',
                     tabLabels: {
                         dashboard: 'সারসংক্ষেপ', members: 'সদস্যবৃন্দ', monthly: 'মাসিক অনুদান', yearly: 'বার্ষিক অনুদান',
                         expenses: 'ব্যয়ের হিসাব', notices: 'নোটিশ', notifications: 'নোটিফিকেশন', backup: 'ব্যাকআপ',
@@ -5922,6 +5909,10 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // 🆕 স্ট্যান্ডঅ্যালোন বাটন/মেনু-টেক্সটের জন্য — Edit Mode-এ ইনলাইন এডিট করা টেক্সট এখান থেকে পড়া হয়
         const getButtonLabel = id => state.settings?.buttonLabels?.[id] || CONFIG.DEFAULT_SETTINGS.buttonLabels[id] || id;
         const getHomeLabel = () => state.settings?.homeLabel || CONFIG.DEFAULT_SETTINGS.homeLabel;
+        const getGroupChatName = () => {
+            const v = state.settings?.groupChatName;
+            return (typeof v === 'string' && v.trim()) ? v.trim() : 'সবার গ্রুপ';
+        };
         const getVersionText = () => state.settings?.versionText || CONFIG.DEFAULT_SETTINGS.versionText;
         const getFooterText = () => {
             const tpl = state.settings?.footerText || CONFIG.DEFAULT_SETTINGS.footerText;
@@ -6964,57 +6955,25 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // 🆕 [ধাপ ১] ঐচ্ছিক তৃতীয় প্যারামিটার extraClass — শুধু নির্দিষ্ট মোডালে (যেমন সদস্য
         // ডিটেলস) অতিরিক্ত CSS ক্লাস (যেমন 'modal-wide') বসানোর জন্য। না দিলে আগের মতোই
         // আচরণ করবে — বাকি সব মোডাল অপরিবর্তিত থাকবে।
-        // 🆕 [v1.2.2] মোডাল ওপেন থাকলে ব্যাকগ্রাউন্ড পেজ স্ক্রল লক
-        let _mfModalScrollLocked = false;
-        let _mfLockedScrollY = 0;
-        const _mfLockBodyScroll = () => {
-            if (_mfModalScrollLocked) return;
-            _mfLockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-            _mfModalScrollLocked = true;
-            document.documentElement.classList.add('mf-scroll-lock');
-            document.body.classList.add('mf-scroll-lock');
-            document.body.style.position = 'fixed';
-            document.body.style.top = `-${_mfLockedScrollY}px`;
-            document.body.style.left = '0';
-            document.body.style.right = '0';
-            document.body.style.width = '100%';
-        };
-        const _mfUnlockBodyScroll = () => {
-            if (!_mfModalScrollLocked) return;
-            if (document.querySelector('.modal-backdrop:not(.mf-closing)')) return;
-            _mfModalScrollLocked = false;
-            document.documentElement.classList.remove('mf-scroll-lock');
-            document.body.classList.remove('mf-scroll-lock');
-            document.body.style.position = '';
-            document.body.style.top = '';
-            document.body.style.left = '';
-            document.body.style.right = '';
-            document.body.style.width = '';
-            window.scrollTo(0, _mfLockedScrollY);
-        };
-
         const openModal = (html, onMount, extraClass = '') => {
-            closeModal(true);
+            closeModal();
             const back = document.createElement('div');
             back.className = 'modal-backdrop no-print';
             back.id = 'modal-backdrop';
             back.innerHTML = `<div class="modal${extraClass ? ' ' + extraClass : ''}">${html}</div>`;
             back.addEventListener('click', e => { if (e.target === back) closeModal(); });
             document.body.appendChild(back);
-            _mfLockBodyScroll();
             if (onMount) onMount(back);
         };
 
-        const closeModal = (keepLock) => { const _keep = keepLock === true; const b = document.getElementById('modal-backdrop');
+        const closeModal = () => { const b = document.getElementById('modal-backdrop');
             if (b) {
                 // 🆕 [ধাপ ১২-ক] অ্যানিমেশন চালু থাকলে ফেড+স্কেল-আউট। id সরিয়ে দেওয়া হয়, যাতে একই মুহূর্তে নতুন মডাল খুললে
                 // getElementById পুরনোটি না পায়; পুরনোটি .17s পরে মুছে যায় (pointer-events বন্ধ)।
                 if (window.mfAnim && window.mfAnim.isOn()) {
                     b.removeAttribute('id'); b.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-                    b.classList.add('mf-closing'); setTimeout(() => { b.remove(); if (!_keep) _mfUnlockBodyScroll(); }, 170);
-                } else { b.remove(); if (!_keep) _mfUnlockBodyScroll(); }
-            } else if (!_keep) {
-                _mfUnlockBodyScroll();
+                    b.classList.add('mf-closing'); setTimeout(() => b.remove(), 170);
+                } else b.remove();
             } };
 
         // ============================================================================
@@ -8812,6 +8771,10 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             </div>
             <div style="border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:12px;">
               <label style="margin-bottom:10px;">পাতার শিরোনাম ও বিবরণ সম্পাদনা</label>
+              <div class="field">
+                <label class="small muted">👥 গ্রুপ চ্যাটের নাম (সবার গ্রুপ)</label>
+                <input type="text" id="s-group-chat-name" value="${escapeHtml(getGroupChatName())}" placeholder="সবার গ্রুপ" maxlength="60">
+              </div>
               ${CONFIG.TAB_ORDER.map(key => `
                 <div class="field">
                   <label class="small muted">${tabIconHtml(key)} ${escapeHtml(CONFIG.DEFAULT_SETTINGS.tabLabels[key])}</label>
@@ -8864,31 +8827,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 <button class="btn btn-outline btn-sm" id="btn-add-method">+ যোগ করুন</button>
               </div>
             </div>
-            ${isAdminUser() ? `
-            <div style="border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:12px;">
-              <label>🛠️ Edit Mode</label>
-              <div class="small muted" style="margin:4px 0 8px;">চালু করলে সাইডবার মেনু ও পেজের প্রধান বাটনগুলোর পাশে Show/Hide লেখা আসবে, এবং সবগুলো টেনে সরানো/সাইজ বদলানো যাবে — সেখান থেকে যেকোনো মেনু/বাটন সাধারণ ইউজারদের কাছ থেকে লুকিয়ে রাখা যাবে। বন্ধ থাকলে আপনি ঠিক তা-ই দেখবেন যা একজন সাধারণ ইউজার দেখেন (প্রিভিউ)।</div>
-              <button class="btn ${state.settings.editMode ? 'btn-primary' : 'btn-outline'} btn-sm" id="toggle-edit-mode">
-                ${state.settings.editMode ? '✅ Edit Mode চালু আছে (বন্ধ করুন)' : '🛠️ Edit Mode চালু করুন'}
-              </button>
-              <button class="btn btn-danger btn-sm" id="reset-edit-mode-layout" style="margin-left:8px;" title="সব বাটন/মেনুর পজিশন-সাইজ, Hide/Show অবস্থা, ও টেক্সট এডিট ডিফল্টে ফিরিয়ে আনবে">
-                ↺ রিসেট টু ডিফল্ট
-              </button>
-              ${state.settings.editMode ? `
-              <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);">
-                <label class="small muted" style="display:block;margin-bottom:4px;">🎯 কোন লেআউট এডিট করছেন?</label>
-                <select id="edit-target-select" class="input" style="max-width:260px;">
-                  <option value="admin" ${editTarget === 'admin' ? 'selected' : ''}>Admin — এই প্যানেলের নিজের লেআউট</option>
-                  <option value="user" ${editTarget === 'user' ? 'selected' : ''}>User — সাধারণ ইউজার সাইটের লেআউট</option>
-                </select>
-                ${editTarget === 'user' ? `
-                <div class="small muted" style="margin:8px 0;">User Layout-এ ড্র্যাগ/Hide-Show/টেক্সট বদলাতে নিচের Live Preview খুলুন। সেখানে যা করবেন তা Save না চাপা পর্যন্ত আসল ইউজার সাইটে কোনো প্রভাব ফেলবে না। প্রিসেট সেভ/লোড করার অপশনও Live Preview-এর টুলবারে পাবেন।</div>
-                <button class="btn btn-gold btn-sm" id="open-user-live-preview">🔴 Live Preview খুলুন</button>
-                ` : `
-                <div id="admin-preset-panel">${adminPresetPanelHtml()}</div>
-                `}
-              </div>` : ''}
-            </div>` : ''}
             <div class="modal-actions">
               <button class="btn btn-outline" id="f-cancel">বাতিল</button>
               <button class="btn btn-primary" id="f-save">সংরক্ষণ করুন</button>
@@ -8957,6 +8895,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                         period: document.getElementById('s-period').value,
                         adminEmail: document.getElementById('s-admin-email').value,
                         homeLabel: document.getElementById('s-home-label').value,
+                        groupChatName: (document.getElementById('s-group-chat-name') || {}).value || 'সবার গ্রুপ',
                         versionText: document.getElementById('s-version-text').value,
                         footerText: document.getElementById('s-footer-text').value,
                         animationsEnabled: document.getElementById('s-anim-enabled') ? document.getElementById('s-anim-enabled').checked : true,
@@ -9093,6 +9032,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                         period: document.getElementById('s-period').value.trim(),
                         adminEmail: document.getElementById('s-admin-email').value.trim(),
                         homeLabel: document.getElementById('s-home-label').value.trim() || CONFIG.DEFAULT_SETTINGS.homeLabel,
+                        groupChatName: ((document.getElementById('s-group-chat-name') || {}).value || '').trim() || 'সবার গ্রুপ',
                         versionText: document.getElementById('s-version-text').value.trim() || CONFIG.DEFAULT_SETTINGS.versionText,
                         footerText: document.getElementById('s-footer-text').value.trim() || CONFIG.DEFAULT_SETTINGS.footerText,
                         animationsEnabled: document.getElementById('s-anim-enabled') ? document.getElementById('s-anim-enabled').checked : true,
@@ -9406,46 +9346,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     updateEmailPreview();
                 })();
 
-                const toggleEditModeBtn = document.getElementById('toggle-edit-mode');
-                if (toggleEditModeBtn) toggleEditModeBtn.onclick = () => {
-                    state.settings.editMode = !state.settings.editMode;
-                    // 🆕 Edit Mode বন্ধ করার সময়, যদি বর্তমান ট্যাবটি hidden থাকে তাহলে ড্যাশবোর্ডে ফিরিয়ে আনা হয়
-                    // (যাতে "preview" মোডে admin কোনো অদৃশ্য পাতায় আটকে না থাকেন)
-                    if (!state.settings.editMode && isElementHidden('tab:' + currentTab)) {
-                        currentTab = 'dashboard';
-                    }
-                    saveState();
-                    closeModal();
-                    renderShell();
-                    renderMain();
-                    toast(state.settings.editMode ? 'Edit Mode চালু হয়েছে' : 'Edit Mode বন্ধ হয়েছে');
-                };
-
-                // 🆕 কোন লেআউট এডিট করছি — Admin/User টগল
-                const editTargetSelect = document.getElementById('edit-target-select');
-                if (editTargetSelect) editTargetSelect.onchange = (e) => {
-                    setEditTarget(e.target.value);
-                    openSettingsForm(); // ড্রপডাউনের নতুন মান অনুযায়ী Live Preview বাটন দেখানো/লুকানোর জন্য পুনরায় রেন্ডার
-                };
-                // 🆕 User Layout Live Preview খোলা
-                const openLivePreviewBtn = document.getElementById('open-user-live-preview');
-                if (openLivePreviewBtn) openLivePreviewBtn.onclick = () => {
-                    closeModal();
-                    openUserLayoutPreview();
-                };
-                // 🆕 Admin প্রিসেট প্যানেল তারবন্দী করা (editTarget === 'admin' হলেই DOM-এ থাকবে)
-                wireAdminPresetPanel();
-
-                const resetEditModeBtn = document.getElementById('reset-edit-mode-layout');
-                if (resetEditModeBtn) resetEditModeBtn.onclick = () => {
-                    const confirmed = window.confirm('সব বাটন/মেনুর পজিশন-সাইজ, Hide/Show অবস্থা, ও টেক্সট এডিট মুছে ডিফল্টে ফিরিয়ে আনা হবে। এগিয়ে যাবেন?');
-                    if (!confirmed) return;
-                    resetEditModeCustomizations();
-                    closeModal();
-                    renderShell();
-                    renderMain();
-                    toast('✅ সব ডিফল্টে ফিরিয়ে আনা হয়েছে');
-                };
+                // Edit Mode বাদ দেওয়া হয়েছে (v1.2.3)
 
                 document.getElementById('btn-add-collector').onclick = () => {
                     const v = document.getElementById('new-collector').value.trim();
@@ -9496,7 +9397,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         // ======================================================================
         // Edit Mode শুধুমাত্র admin-এর জন্য সক্রিয় থাকে — অন্য কোনো ইউজার বা লগ-আউট অবস্থায়
         // এটি সবসময় বন্ধ হিসেবে গণ্য হয়, ফলে hidden আইটেমগুলো সবসময় তাদের কাছে অদৃশ্য থাকে।
-        const isEditModeOn = () => !!(window.currentUser && isAdminUser() && state.settings?.editMode);
+        const isEditModeOn = () => false; // Edit Mode বাদ দেওয়া হয়েছে (v1.2.3)
         // 🆕 [মাসিক Edit Mode] — উপরের UI-কাস্টমাইজেশন editMode থেকে সম্পূর্ণ আলাদা ফ্ল্যাগ।
         // এটা শুধু "মাসিক" মেনুর রেকর্ড এডিটিং (ইনলাইন সেল + পেন্সিল বাটন) নিয়ন্ত্রণ করে।
         // ডিফল্ট true থাকায় (অ্যাডমিন + সাইন-ইন থাকলে) আগের আচরণ (সবসময় এডিটেবল) বজায় থাকে,
@@ -13292,30 +13193,24 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             });
         };
 
-        let _chatGroupUnsub = null;
         const initChatListener = () => {
             if (typeof window._firestore === 'undefined') return;
             try {
-                if (_chatGroupUnsub) { try { _chatGroupUnsub(); } catch (e) {} _chatGroupUnsub = null; }
                 const { collection, query, orderBy, onSnapshot } = window._firestore;
                 const q = query(collection(window._firestoreDb, 'chat_messages'), orderBy('timestamp', 'asc'));
                 const unsub = onSnapshot(q, (snap) => {
                     const msgs = [];
-                    snap.forEach(d => {
-                        const data = d.data() || {};
-                        msgs.push({ ...data, id: data.id || d.id, _docId: d.id });
-                    });
-                    if (!window._chatSending) {
+                    snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+                    if (msgs.length > 0 && !window._chatSending) {
                         state.chat = msgs;
                         localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
                         if (currentTab === 'chat') { renderMain(); markChatRead(); }
                         renderTabs();
                         if (window.mfCdRefresh) window.mfCdRefresh(); // 🆕 [চ্যাট ডক]
                     }
-                }, (err) => { console.warn('[Chat] Listener error:', err); });
-                _chatGroupUnsub = unsub;
+                }, () => {});
                 _chatListeners.push(unsub);
-            } catch (e) { console.warn('[Chat] init error:', e); }
+            } catch (e) {}
         };
 
         // ======================================================================
@@ -13519,26 +13414,15 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         };
         window.updateActiveUsersBadge = updateActiveUsersBadge;
 
-        const resolveActiveMemberInfo = (email, fallbackName, fallbackPhoto) => {
-            const em = String(email || '').trim().toLowerCase();
-            const m = (state.members || []).find(x => String(x.email || '').trim().toLowerCase() === em);
-            const u = (typeof userList !== 'undefined' ? userList : []).find(x => String(x.email || '').trim().toLowerCase() === em);
-            return {
-                name: (m && m.name) || (u && u.displayName) || fallbackName || String(email || '').split('@')[0],
-                photoUrl: (m && m.imageUrl) || (u && u.photoUrl) || fallbackPhoto || ''
-            };
-        };
-
         const openActiveUsersPanel = () => {
             const activeList = getActiveUsersList();
             const myEmail = window.currentUser ? window.currentUser.email : null;
             const rows = activeList.length ? activeList.map(p => {
                 const isMe = p.email === myEmail;
-                const info = resolveActiveMemberInfo(p.email, p.displayName, p.photoUrl);
-                const name = escapeHtml(info.name);
-                const photo = info.photoUrl ? `<img src="${escapeHtml(toDirectImageUrl(info.photoUrl))}">` : '👤';
+                const name = escapeHtml(p.displayName || p.email.split('@')[0]);
+                const photo = p.photoUrl ? `<img src="${escapeHtml(toDirectImageUrl(p.photoUrl))}">` : '👤';
                 return `
-                <div class="active-user-row${isMe ? ' is-me' : ''}" ${!isMe ? `data-dm-email="${escapeHtml(p.email)}" data-dm-name="${name}" data-dm-photo="${escapeHtml(info.photoUrl || '')}"` : ''}>
+                <div class="active-user-row${isMe ? ' is-me' : ''}" ${!isMe ? `data-dm-email="${escapeHtml(p.email)}" data-dm-name="${name}" data-dm-photo="${escapeHtml(p.photoUrl || '')}"` : ''}>
                   <span class="active-user-avatar">${photo}<span class="active-dot"></span></span>
                   <span class="active-user-name">${name}${isMe ? ' <span class="small muted">(আপনি)</span>' : ''}</span>
                   ${!isMe ? '<span class="active-user-msg-icon" title="মেসেজ পাঠান">💬</span>' : ''}
@@ -14732,7 +14616,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             };
             window.rcReadTableEditor = () => {
                 const cur = window.getReceiptCfg(), ed = document.getElementById('rc-tbl-ed');
-                const strip = (tables) => { const o = {}; Object.keys(tables).forEach(k => { o[k] = { cols: tables[k].cols.map(x => ({ id: x.id, show: x.legacyShow ? undefined : x.show, label: x.label === x.defLabel ? '' : x.label, width: x.width })) }; }); return o; };
+                const strip = (tables) => { const o = {}; Object.keys(tables).forEach(k => { o[k] = { cols: tables[k].cols.map(x => { const c = { id: x.id, label: x.label === x.defLabel ? '' : x.label, width: x.width }; if (!x.legacyShow && x.show !== undefined) c.show = !!x.show; return c; }) }; }); return o; };
                 if (!ed) return { tables: strip(cur.tables), tableStyle: cur.tableStyle };
                 const g = (id) => document.getElementById('rct-' + id);
                 const tables = {};
@@ -14740,7 +14624,9 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                     tables[set.dataset.rctKey] = { cols: Array.from(set.querySelectorAll('.rct-row')).map(r => {
                         const lab = r.querySelector('.rct-label'), v = lab.value.trim();
                         const sh = r.querySelector('.rct-show'), w = parseInt(r.querySelector('.rct-width').value, 10);
-                        return { id: r.dataset.col, show: sh.disabled ? undefined : sh.checked, label: v && v !== lab.dataset.def ? v : '', width: isFinite(w) ? w : 0 };
+                        const c = { id: r.dataset.col, label: v && v !== lab.dataset.def ? v : '', width: isFinite(w) ? w : 0 };
+                        if (!sh.disabled) c.show = !!sh.checked;
+                        return c;
                     }) };
                 });
                 const tableStyle = { headBg: g('headBg-def').checked ? '' : g('headBg').value, headColor: g('headColor-def').checked ? '' : g('headColor').value,
@@ -22598,7 +22484,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                       <span class="n-date">${dateStr}</span>
                       <div class="n-actions no-print">
                         <button class="btn btn-outline btn-sm" data-copy-notice="${n.id}" title="নোটিশ কপি করুন">📋</button>
-                        <button class="btn btn-outline btn-sm" data-share-notice="${n.id}" title="নোটিশ শেয়ার করুন">📤</button>
                         <button class="btn btn-outline btn-sm" data-jpg-notice="${n.id}" title="জেপিজি এক্সপোর্ট">🖼️</button>
                         <button class="btn btn-outline btn-sm" data-print-notice="${n.id}" title="প্রিন্ট">🖨️</button>
                         <button class="btn btn-edit" data-edit-notice="${n.id}">✎</button>
@@ -22738,21 +22623,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 img.addEventListener('click', e => { e.stopPropagation();
                     openImagePreview(img.dataset.previewImage, { el: img }); });
             });
-            document.querySelectorAll('[data-share-notice]').forEach(b => {
-                b.addEventListener('click', async e => {
-                    e.stopPropagation();
-                    const n = (state.notices || []).find(x => x.id === b.dataset.shareNotice);
-                    if (!n) return;
-                    const dateStr = n.date ? fmtDate(n.date) : (n.createdAt ? fmtDate(n.createdAt) : '');
-                    const text = [n.title || '', dateStr ? '📅 ' + dateStr : '', n.content || '', n.imageUrl ? '🖼️ ছবি: ' + toDirectImageUrl(n.imageUrl) : ''].filter(Boolean).join('\n\n');
-                    if (navigator.share) {
-                        try { await navigator.share({ title: n.title || 'নোটিশ', text }); return; }
-                        catch (err) { if (err && err.name === 'AbortError') return; }
-                    }
-                    try { await navigator.clipboard.writeText(text); toast('📋 শেয়ার সমর্থিত নয় — নোটিশ কপি করা হয়েছে'); }
-                    catch (err) { toast('❌ শেয়ার বা কপি করা যায়নি'); }
-                });
-            });
             document.querySelectorAll('[data-jpg-notice]').forEach(b => {
                 b.addEventListener('click', e => { e.stopPropagation();
                     exportNoticeAsImage(b.dataset.jpgNotice); });
@@ -22806,7 +22676,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                       <span class="n-date">${dateStr}</span>
                       <div class="n-actions no-print">
                         <button class="btn btn-outline btn-sm" data-copy-announcement="${n.id}" title="ঘোষণা কপি করুন">📋</button>
-                        <button class="btn btn-outline btn-sm" data-share-announcement="${n.id}" title="ঘোষণা শেয়ার করুন">📤</button>
                         <button class="btn btn-outline btn-sm" data-jpg-announcement="${n.id}" title="জেপিজি এক্সপোর্ট">🖼️</button>
                         <button class="btn btn-outline btn-sm" data-print-announcement="${n.id}" title="প্রিন্ট">🖨️</button>
                         <button class="btn btn-edit" data-edit-announcement="${n.id}">✎</button>
@@ -22939,21 +22808,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             document.querySelectorAll('.announcement-body [data-preview-image]').forEach(img => {
                 img.addEventListener('click', e => { e.stopPropagation();
                     openImagePreview(img.dataset.previewImage, { el: img }); });
-            });
-            document.querySelectorAll('[data-share-announcement]').forEach(b => {
-                b.addEventListener('click', async e => {
-                    e.stopPropagation();
-                    const n = (state.announcements || []).find(x => x.id === b.dataset.shareAnnouncement);
-                    if (!n) return;
-                    const dateStr = n.date ? fmtDate(n.date) : (n.createdAt ? fmtDate(n.createdAt) : '');
-                    const text = [n.title || '', dateStr ? '📅 ' + dateStr : '', n.content || '', n.imageUrl ? '🖼️ ছবি: ' + toDirectImageUrl(n.imageUrl) : ''].filter(Boolean).join('\n\n');
-                    if (navigator.share) {
-                        try { await navigator.share({ title: n.title || 'বিশেষ ঘোষণা', text }); return; }
-                        catch (err) { if (err && err.name === 'AbortError') return; }
-                    }
-                    try { await navigator.clipboard.writeText(text); toast('📋 শেয়ার সমর্থিত নয় — ঘোষণা কপি করা হয়েছে'); }
-                    catch (err) { toast('❌ শেয়ার বা কপি করা যায়নি'); }
-                });
             });
             document.querySelectorAll('[data-jpg-announcement]').forEach(b => {
                 b.addEventListener('click', e => { e.stopPropagation();
@@ -24500,7 +24354,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         const viewChatHome = () => {
             const myEmail = window.currentUser ? window.currentUser.email : null;
             const lastGroupMsg = (state.chat || []).slice(-1)[0];
-            const groupPreview = lastGroupMsg ? `${escapeHtml(lastGroupMsg.displayName || 'কেউ একজন')}: ${lastGroupMsg
+            const groupPreview = lastGroupMsg ? `${escapeHtml(cdName(lastGroupMsg.sender, lastGroupMsg.displayName))}: ${lastGroupMsg
                 .imageUrl ? '📷 ছবি' : escapeHtml((lastGroupMsg.text || '').slice(0, 40))}` : 'এখনো কোনো মেসেজ নেই';
             const now = Date.now();
             const isUserActive = (u) => {
@@ -24522,7 +24376,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
               <div class="chat-home-item chat-home-group" data-open-group="1">
                 <span class="chat-home-avatar group-avatar">👥</span>
                 <div class="chat-home-info">
-                  <div class="chat-home-name">সবার গ্রুপ</div>
+                  <div class="chat-home-name">${escapeHtml(getGroupChatName())}</div>
                   <div class="chat-home-sub">${groupPreview}</div>
                 </div>
               </div>
@@ -24568,7 +24422,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             const msgsHtml = cdMsgsHtml();
             const _oldMsgsHtml = msgs.length ? msgs.map(msg => {
                 const isMine = msg.sender === email;
-                const senderName = msg.displayName || getProfileDisplayName(msg.sender);
+                const senderName = cdName(msg.sender, msg.displayName);
                 // ★★★ সংশোধন ★★★ settings.adminEmail-এর বদলে isAdminEmail() — এখন সেকেন্ডারি এডমিনরাও 👑 ব্যাজ পাবেন
                 const isAdmin = isAdminEmail(msg.sender);
                 const canDelete = isMine || isAdminUser();
@@ -24596,7 +24450,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             const ph = isLoggedIn ? 'আপনার মেসেজ লিখুন...' : 'মেসেজ পাঠাতে লগইন করুন';
 
             return `
-            <div class="section-title chat-group-title"><button class="btn btn-outline btn-sm no-print" id="chat-back-btn" title="তালিকায় ফিরুন">← </button>👥 সবার গ্রুপ</div>
+            <div class="section-title chat-group-title"><button class="btn btn-outline btn-sm no-print" id="chat-back-btn" title="তালিকায় ফিরুন">← </button>👥 <span id="chat-group-name-text">${escapeHtml(getGroupChatName())}</span>${isAdminUser() ? ` <button type="button" class="btn btn-outline btn-sm no-print" id="chat-rename-group-btn" title="গ্রুপের নাম পরিবর্তন করুন" style="padding:2px 8px;font-size:12px;min-height:28px;margin-left:6px;">✎</button>` : ''}</div>
             <p class="section-sub">${escapeHtml(getTabSub('chat'))}</p>
             <div class="chat-container">
               <div class="chat-online-indicator no-print"><span class="dot"></span> ${isLoggedIn ? `${escapeHtml(displayName)} — সংযুক্ত` : 'অতিথি — লগইন করুন'}</div>
@@ -24617,6 +24471,19 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             const backBtn = document.getElementById('chat-back-btn');
             if (backBtn) backBtn.addEventListener('click', () => { chatView = 'home';
                 renderMain(); });
+            const renameGroupBtn = document.getElementById('chat-rename-group-btn');
+            if (renameGroupBtn) renameGroupBtn.addEventListener('click', () => {
+                const curName = getGroupChatName();
+                const next = window.prompt('গ্রুপ চ্যাটের নতুন নাম লিখুন:', curName);
+                if (next === null) return;
+                const clean = next.trim();
+                if (!clean) { toast('নাম ফাঁকা রাখা যাবে না'); return; }
+                state.settings.groupChatName = clean.slice(0, 60);
+                state.settings.labelsAt = Date.now();
+                saveState();
+                renderMain();
+                toast('✅ গ্রুপের নাম পরিবর্তন হয়েছে: ' + state.settings.groupChatName);
+            });
             const container = document.getElementById('chat-messages');
             if (container && container.classList.contains('cd-tab-msgs')) { container.addEventListener('click', cdHandleClick); container.dataset.sig = container.innerHTML; }
             cdUpdateReplyBars(); cdRefresh();
@@ -24777,7 +24644,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 const reqCount = getUnreadCount('users');
                 const chatCount = getUnreadCount('chat');
                 const logCount = getUnreadCount('notifications');
-                grid.innerHTML = CONFIG.TAB_ORDER.filter(key => isEditModeOn() || !isElementHidden('tab:' + key)).map(key => {
+                grid.innerHTML = CONFIG.TAB_ORDER.map(key => {
                     let badge = '';
                     if (key === 'notices' && noticeCount > 0) badge = `<span class="notice-count-badge">${noticeCount}</span>`;
                     if (key === 'notifications' && logCount > 0) badge = `<span class="notice-count-badge" style="background:var(--maroon-600);color:#fff;">${logCount}</span>`;
@@ -24911,7 +24778,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             <div class="sidebar-divider"></div>` : ''}
             <!-- 🆕 personal/user.html-এর সাথে মিলিয়ে — "মেনু" সেকশন-লেবেল, যাতে দেখতে একই রকম লাগে -->
             <div class="sidebar-section-label" style="padding:10px 18px 4px;font-size:11px;font-weight:700;letter-spacing:.4px;opacity:.6;text-transform:uppercase;">মেনু</div>
-            ${CONFIG.TAB_ORDER.filter(key => isEditModeOn() || !isElementHidden('tab:' + key)).map(key => {
+            ${CONFIG.TAB_ORDER.map(key => {
               let badge = '';
               if (key === 'notices' && noticeCount > 0) badge = `<span class="badge">${noticeCount}</span>`;
               if (key === 'notifications' && logCount > 0) badge = `<span class="badge" style="background:var(--maroon-600);color:#fff;">${logCount}</span>`;
@@ -25046,8 +24913,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             </nav>
             <!-- 🆕 ফ্লোটিং হোম বাটন -->
             ${dragResizeWrap('fab-home', `<button class="fab-home" id="fab-home" aria-label="হোম">🏠</button>`)}
-            <!-- 🆕 Edit Mode চালু থাকলে উপরে ডান পাশে বন্ধ করার আইকন বাটন -->
-            ${isEditModeOn() ? `<button class="fab-exit-edit no-print" id="fab-exit-edit" aria-label="Edit Mode বন্ধ করুন" title="Edit Mode বন্ধ করুন">✕</button>` : ''}
             <footer class="no-print">${footerHtml(getFooterText())}</footer>
           `;
 
@@ -25100,18 +24965,6 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                 if (label) label.textContent = getButtonLabel('manual-sync');
             });
             document.getElementById('btn-settings').addEventListener('click', openSettingsForm);
-            const fabExitEditBtn = document.getElementById('fab-exit-edit');
-            if (fabExitEditBtn) fabExitEditBtn.addEventListener('click', () => {
-                state.settings.editMode = false;
-                // Edit Mode বন্ধ করার সময়, যদি বর্তমান ট্যাবটি hidden থাকে তাহলে ড্যাশবোর্ডে ফিরিয়ে আনা হয়
-                if (isElementHidden('tab:' + currentTab)) {
-                    currentTab = 'dashboard';
-                }
-                saveState();
-                renderShell();
-                renderMain();
-                toast('Edit Mode বন্ধ হয়েছে');
-            });
             document.getElementById('btn-jpg').addEventListener('click', () => {
                 toast('জেপিজি তৈরি হচ্ছে...');
                 exportCurrentViewAsImage();
@@ -25493,7 +25346,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             let prevDay = '';
             return msgs.map(m => {
                 const mine = m.sender === me;
-                const name = m.displayName || cdName(m.sender);
+                const name = cdName(m.sender, m.displayName);
                 const dk = cdDayKey(m.timestamp);
                 const sep = dk !== prevDay ? `<div class="cd-day"><span>${escapeHtml(cdDayLabel(m.timestamp))}</span></div>` : '';
                 prevDay = dk;
@@ -25549,7 +25402,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             if (!list.length) return '';
             const m = list[_cdPinIdx % list.length];
             const personalOnly = !m.pinned;
-            return `<div class="cd-pinrow" data-cd-pinbar="1"><span>📌</span><span class="cd-pin-t"><b>${escapeHtml(m.displayName || cdName(m.sender))}:</b> ${m.imageUrl && !m.text ? '📷 ছবি' : escapeHtml((m.text || '').slice(0, 80))}</span>${personalOnly ? '<small>ব্যক্তিগত</small>' : ''}${list.length > 1 ? `<small>${_cdPinIdx % list.length + 1}/${list.length}</small>` : ''}</div>`;
+            return `<div class="cd-pinrow" data-cd-pinbar="1"><span>📌</span><span class="cd-pin-t"><b>${escapeHtml(cdName(m.sender, m.displayName))}:</b> ${m.imageUrl && !m.text ? '📷 ছবি' : escapeHtml((m.text || '').slice(0, 80))}</span>${personalOnly ? '<small>ব্যক্তিগত</small>' : ''}${list.length > 1 ? `<small>${_cdPinIdx % list.length + 1}/${list.length}</small>` : ''}</div>`;
         };
         const cdReplyBarHtml = () => _cdReply ? `<span>↩ <b>${escapeHtml(_cdReply.name)}</b>-কে উত্তর: ${escapeHtml(_cdReply.text)}</span><button type="button" data-cd-cancelreply="1" aria-label="উত্তর বাতিল">✕</button>` : '';
         const cdUpdateReplyBars = () => { document.querySelectorAll('.cd-replybar').forEach(el => { el.innerHTML = cdReplyBarHtml(); }); };
@@ -25852,7 +25705,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             p.innerHTML = `
               <div class="cd-head">
                 <span class="cd-head-ico">👥</span>
-                <div class="cd-head-t"><b>সবার গ্রুপ চ্যাট</b><span id="cd-sub">…</span></div>
+                <div class="cd-head-t"><b>${escapeHtml(getGroupChatName())}</b><span id="cd-sub">…</span></div>
                 <button type="button" class="cd-x" data-cd-close="1" aria-label="চ্যাট বন্ধ করুন"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
               </div>
               <div class="cd-pinbar"></div>
@@ -25950,7 +25803,7 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
             const reqCount = getUnreadCount('users');
             const chatCount = getUnreadCount('chat');
             const logCount = getUnreadCount('notifications');
-            el.innerHTML = CONFIG.TAB_ORDER.filter(key => isEditModeOn() || !isElementHidden('tab:' + key)).map(key => {
+            el.innerHTML = CONFIG.TAB_ORDER.map(key => {
                 let badge = '';
                 if (key === 'notices' && noticeCount > 0) badge =
                     `<span class="notice-count-badge">${noticeCount}</span>`;
@@ -26925,55 +26778,21 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
         };
 
 
-        // নোটিফিকেশনের data payload থেকে কোন ট্যাবে যেতে হবে বের করা (v1.2.2: সব ধরন ও রেকর্ড হাইলাইট)
+        // নোটিফিকেশনের data payload (type: notices/chat/requests) থেকে কোন ট্যাবে যেতে হবে বের করা
         const notificationDataToTab = (data) => {
             if (!data || !data.type) return null;
-            const map = {
-                notices: 'notices',
-                announcements: 'announcements',
-                chat: 'chat',
-                dm: 'chat',
-                requests: 'users',
-                inbox: 'users',
-                monthly: 'monthly',
-                yearly: 'yearly',
-                expenses: 'expenses',
-                members: 'members'
-            };
-            return map[data.type] || null;
+            if (data.type === 'notices') return 'notices';
+            if (data.type === 'chat') return 'chat';
+            if (data.type === 'requests') return 'users';
+            return null;
         };
 
-        const highlightRecordRow = (type, id) => {
-            if (!id) return;
-            const escId = String(id).replace(/"/g, '\\"');
-            const selectors = [];
-            if (type === 'members') selectors.push(`[data-member-row="${escId}"]`);
-            if (type === 'monthly') selectors.push(`[data-monthly-entry-id="${escId}"]`, `[data-monthly-row="${escId}"]`, `[data-member-id="${escId}"]`);
-            if (type === 'notices') selectors.push(`.notice-item[data-notice-id="${escId}"]`);
-            if (type === 'announcements') selectors.push(`.announcement-item[data-announcement-id="${escId}"]`);
-            selectors.push(`[data-id="${escId}"]`, `[data-row-id="${escId}"]`);
-            for (const sel of selectors) {
-                const el = document.querySelector(sel);
-                if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    el.classList.add('mf-notif-highlight');
-                    setTimeout(() => el.classList.remove('mf-notif-highlight'), 4000);
-                    break;
-                }
-            }
-        };
-
+        // নোটিফিকেশনে ক্লিক করার পর (SW থেকে postMessage দিয়ে আসা, অ্যাপ আগে থেকে খোলা থাকলে)
+        // অথবা পেজ লোড হওয়ার সময় URL-এ ?openTarget=... থাকলে (অ্যাপ বন্ধ থেকে নতুন খোলা হলে)
+        // — দুই ক্ষেত্রেই সঠিক ট্যাবে নিয়ে যাওয়ার জন্য একই হ্যান্ডলার
         const handleNotificationTarget = (data) => {
-            if (!data) return;
-            if (data.type === 'inbox' && typeof window.mfInboxOpen === 'function') {
-                window.mfInboxOpen();
-                return;
-            }
             const tab = notificationDataToTab(data);
-            if (data.type === 'notices' && data.id) { try { openNoticeId = data.id; } catch (e) {} }
-            if (data.type === 'announcements' && data.id) { try { openAnnouncementId = data.id; } catch (e) {} }
             if (tab && window.goToTab) window.goToTab(tab);
-            if (data.id) setTimeout(() => highlightRecordRow(data.type, data.id), 350);
         };
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.addEventListener('message', (event) => {
@@ -27666,6 +27485,17 @@ body.dark-mode .btn-outline{border-color:var(--gold-300)!important;color:var(--g
                         }
                     }
 
+                    const _stripUndef = (v) => {
+                        if (v === undefined) return undefined;
+                        if (v === null || typeof v !== 'object') return (typeof v === 'number' && !Number.isFinite(v)) ? 0 : v;
+                        if (v instanceof Date) return v;
+                        if (Array.isArray(v)) return v.map(_stripUndef).filter(x => x !== undefined);
+                        if (Object.getPrototypeOf(v) !== Object.prototype && Object.getPrototypeOf(v) !== null) return v;
+                        const o = {};
+                        Object.keys(v).forEach(k => { const x = _stripUndef(v[k]); if (x !== undefined) o[k] = x; });
+                        return o;
+                    };
+                    payload = _stripUndef(payload) || {};
                     finalPayload = payload;
                     tx.set(docRef, payload, { merge: true });
                 });
